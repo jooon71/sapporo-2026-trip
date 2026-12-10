@@ -1,0 +1,297 @@
+name: AI Auto-Edit & Deploy
+
+on:
+  issues:
+    types: [opened, labeled]
+  issue_comment:
+    types: [created]
+
+concurrency:
+  group: ai-edit-issue-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  ai-edit:
+    if: >-
+      !endsWith(github.actor, '[bot]') && (
+        (github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.labels.*.name, 'ai-edit')) ||
+        (github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'ai-edit') ||
+        (github.event_name == 'issue_comment' && github.event.issue.pull_request == null && startsWith(github.event.comment.body, '/ai'))
+      )
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    outputs:
+      should_deploy: ${{ steps.commit.outputs.should_deploy }}
+      commit_sha: ${{ steps.commit.outputs.commit_sha }}
+      summary: ${{ steps.parse.outputs.summary }}
+      model: ${{ steps.parse.outputs.model }}
+      edits_count: ${{ steps.parse.outputs.edits_count }}
+
+    steps:
+      - name: Check live issue state & authorization
+        id: guard
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          ACTOR: ${{ github.actor }}
+          AUTHOR_ASSOC: ${{ github.event_name == 'issue_comment' && github.event.comment.author_association || github.event.issue.author_association }}
+          ALLOWED_USERS: ${{ vars.ALLOWED_USERS }}
+        run: |
+          # Prevent duplicate processing when both 'opened' and 'labeled' fire on issue creation
+          if [ "$EVENT_NAME" = "issues" ]; then
+            STATE=$(gh issue view "$ISSUE_NUMBER" -R "$GITHUB_REPOSITORY" --json state -q '.state')
+            HAS_LABEL=$(gh issue view "$ISSUE_NUMBER" -R "$GITHUB_REPOSITORY" --json labels -q '[.labels[].name] | index("ai-edit") != null')
+            if [ "$STATE" != "OPEN" ] || [ "$HAS_LABEL" != "true" ]; then
+              echo "Issue is already processed or missing ai-edit label. Skipping."
+              echo "proceed=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+
+          ALLOWED="false"
+          case "$AUTHOR_ASSOC" in
+            OWNER|MEMBER|COLLABORATOR)
+              ALLOWED="true"
+              ;;
+          esac
+
+          if [ "$ALLOWED" != "true" ] && [ -n "$ALLOWED_USERS" ]; then
+            ACTOR_LOWER=$(echo "$ACTOR" | tr '[:upper:]' '[:lower:]')
+            IFS=',' read -ra LIST <<< "$ALLOWED_USERS"
+            for u in "${LIST[@]}"; do
+              CLEAN=$(echo "$u" | xargs | tr '[:upper:]' '[:lower:]')
+              if [ "$CLEAN" = "$ACTOR_LOWER" ]; then
+                ALLOWED="true"
+                break
+              fi
+            done
+          fi
+
+          if [ "$ALLOWED" != "true" ]; then
+            gh issue comment "$ISSUE_NUMBER" -R "$GITHUB_REPOSITORY" --body "🔒 **권한 안내**: 초대된 여행 멤버(Collaborator)만 AI 자동 수정을 실행할 수 있습니다. 저장소 관리자에게 Collaborator 초대를 요청해 주세요."
+            echo "proceed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          echo "proceed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Add eyes reaction
+        if: steps.guard.outputs.proceed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+        run: |
+          if [ "$EVENT_NAME" = "issue_comment" ]; then
+            gh api "repos/$REPO/issues/comments/$COMMENT_ID/reactions" -f content="eyes" > /dev/null || true
+          else
+            gh api "repos/$REPO/issues/$ISSUE_NUMBER/reactions" -f content="eyes" > /dev/null || true
+          fi
+
+      - name: Checkout repository
+        if: steps.guard.outputs.proceed == 'true'
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        if: steps.guard.outputs.proceed == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Run AI edit script
+        id: run_ai
+        if: steps.guard.outputs.proceed == 'true'
+        continue-on-error: true
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          ISSUE_BODY: ${{ github.event.issue.body }}
+          ISSUE_AUTHOR: ${{ github.actor }}
+          COMMENT_BODY: ${{ github.event.comment.body }}
+        run: |
+          node scripts/ai_edit.mjs
+
+      - name: Parse AI result & handle non-updated cases
+        id: parse
+        if: steps.guard.outputs.proceed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          if [ ! -f ai-edit-result.json ]; then
+            gh issue comment "$ISSUE_NUMBER" --body "❌ **AI 수정 중 오류가 발생했습니다.** Actions 로그와 \`GEMINI_API_KEY\` 시크릿 설정을 확인해 주세요."
+            echo "status=error" >> "$GITHUB_OUTPUT"
+            exit 1
+          fi
+
+          node -e '
+            const fs = require("node:fs");
+            const r = JSON.parse(fs.readFileSync("ai-edit-result.json", "utf8"));
+            const out = process.env.GITHUB_OUTPUT;
+            const safe = (v) => String(v || "").replace(/[\r\n]+/g, " ").trim();
+            fs.appendFileSync(out, `status=${safe(r.status)}\n`);
+            fs.appendFileSync(out, `summary=${safe(r.summary)}\n`);
+            fs.appendFileSync(out, `model=${safe(r.model)}\n`);
+            fs.appendFileSync(out, `edits_count=${safe(r.editsCount)}\n`);
+            fs.appendFileSync(out, `reason=${safe(r.reason)}\n`);
+          '
+
+      - name: Comment if AI could not fulfill or failed
+        if: steps.guard.outputs.proceed == 'true' && steps.parse.outputs.status != 'updated'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          STATUS: ${{ steps.parse.outputs.status }}
+          REASON: ${{ steps.parse.outputs.reason }}
+          SUMMARY: ${{ steps.parse.outputs.summary }}
+        run: |
+          if [ "$STATUS" = "cannot_fulfill" ]; then
+            gh issue comment "$ISSUE_NUMBER" --body "🤔 **수정 요청을 바로 반영하기 어렵습니다.**
+
+사유: ${REASON}
+
+구체적인 내용을 댓글로 \`/ai ...\` 형태로 남겨주시면 다시 시도할게요!"
+          elif [ "$STATUS" = "no_changes" ]; then
+            gh issue comment "$ISSUE_NUMBER" --body "ℹ️ **변경할 내용이 없습니다.** (${SUMMARY})"
+          else
+            gh issue comment "$ISSUE_NUMBER" --body "❌ **AI 수정 적용 중 오류가 발생했습니다.**
+
+사유: ${REASON}
+
+요청을 조금 더 구체적으로 적어서 댓글로 \`/ai ...\` 형태로 다시 시도해 주세요."
+            exit 1
+          fi
+
+      - name: Commit & Push or Open PR
+        id: commit
+        if: steps.guard.outputs.proceed == 'true' && steps.parse.outputs.status == 'updated'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          SUMMARY: ${{ steps.parse.outputs.summary }}
+          MODEL: ${{ steps.parse.outputs.model }}
+          EDITS_COUNT: ${{ steps.parse.outputs.edits_count }}
+          PR_ONLY: ${{ vars.PR_ONLY }}
+          RUN_ID: ${{ github.run_id }}
+        run: |
+          if git diff --quiet index.html; then
+            gh issue comment "$ISSUE_NUMBER" --body "ℹ️ HTML 파일에 실제 변경 사항이 없어 배포를 건너뛰었습니다."
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+
+          git config user.name "sapporo-ai-bot[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+
+          if [ "$PR_ONLY" = "true" ]; then
+            BRANCH="ai-edit/issue-${ISSUE_NUMBER}-${RUN_ID}"
+            git checkout -b "$BRANCH"
+            git add index.html
+            git commit -m "AI edit (#${ISSUE_NUMBER}): ${SUMMARY}"
+            git push origin "$BRANCH"
+            PR_URL=$(gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "🤖 AI 수정 (#${ISSUE_NUMBER}): ${SUMMARY}" \
+              --body "Closes #${ISSUE_NUMBER}
+
+- **수정 요약**: ${SUMMARY}
+- **적용 패치 수**: ${EDITS_COUNT}개
+- **사용 모델**: \`${MODEL}\`
+
+변경된 내용을 확인한 뒤 **Merge pull request**를 누르면 사이트에 자동 배포됩니다.")
+
+            gh label create "ai-pr" -R "$GITHUB_REPOSITORY" --color "5319E7" --description "AI 수정 PR 생성됨" 2>/dev/null || true
+            gh issue edit "$ISSUE_NUMBER" -R "$GITHUB_REPOSITORY" --remove-label "ai-edit" --add-label "ai-pr" 2>/dev/null || true
+
+            gh issue comment "$ISSUE_NUMBER" -R "$GITHUB_REPOSITORY" --body "📝 **수정 PR을 생성했습니다!**
+
+- **수정 요약**: ${SUMMARY}
+- **PR 확인 및 승인**: ${PR_URL}
+
+PR을 머지하면 GitHub Pages에 자동 배포됩니다."
+            echo "should_deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            git add index.html
+            git commit -m "AI edit (#${ISSUE_NUMBER}): ${SUMMARY}"
+            git pull --rebase origin main
+            git push origin main
+            SHA=$(git rev-parse HEAD)
+
+            # Ensure labels exist & swap ai-edit -> ai-done to avoid duplicate triggers
+            gh label create "ai-done" --color "0E8A16" --description "AI 수정 반영 완료" 2>/dev/null || true
+            gh issue edit "$ISSUE_NUMBER" --remove-label "ai-edit" --add-label "ai-done" 2>/dev/null || true
+
+            echo "commit_sha=$SHA" >> "$GITHUB_OUTPUT"
+            echo "should_deploy=true" >> "$GITHUB_OUTPUT"
+          fi
+
+  deploy:
+    needs: ai-edit
+    if: needs.ai-edit.outputs.should_deploy == 'true'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+      issues: write
+    concurrency:
+      group: "pages"
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout updated main
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.ai-edit.outputs.commit_sha }}
+
+      - name: Prepare static site
+        run: |
+          mkdir -p _site
+          cp index.html _site/index.html
+
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+      - name: Comment deployment result & close issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+          COMMIT_SHA: ${{ needs.ai-edit.outputs.commit_sha }}
+          PAGE_URL: ${{ steps.deployment.outputs.page_url }}
+        run: |
+          COMMIT_MSG=$(git log -1 --pretty=%s "$COMMIT_SHA")
+          SHORT_SHA=${COMMIT_SHA:0:7}
+          gh issue comment "$ISSUE_NUMBER" --body "✅ **수정 및 사이트 배포가 완료되었습니다!**
+
+- **반영 내용**: ${COMMIT_MSG}
+- **변경 내역(Diff)**: https://github.com/${REPO}/commit/${COMMIT_SHA} (\`${SHORT_SHA}\`)
+- **업데이트된 사이트**: ${PAGE_URL}
+
+> 추가로 고치고 싶은 점이 있으면 이 이슈에 \`/ai ...\`로 댓글을 남겨주세요! (새로고침 시 캐시 때문에 바로 안 보이면 잠시 후 다시 새로고침해 주세요.)"
+
+          gh api "repos/$REPO/issues/$ISSUE_NUMBER/reactions" -f content="hooray" > /dev/null || true
+          gh issue close "$ISSUE_NUMBER" || true

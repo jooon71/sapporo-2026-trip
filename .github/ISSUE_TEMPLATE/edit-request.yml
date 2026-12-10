@@ -1,0 +1,43 @@
+name: 🤖 AI에게 일정표 수정 요청하기
+description: 친구들이 원하는 수정 사항을 남기면 AI가 HTML을 수정하고 사이트에 자동 배포합니다.
+title: "[수정 요청] "
+labels: ["ai-edit"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        수정하고 싶은 내용을 편하게 적어주세요! 제출하면 약 1~2분 안에 AI가 자동으로 페이지를 수정하고 배포합니다.
+  - type: dropdown
+    id: requester
+    attributes:
+      label: 요청자
+      options:
+        - 준기
+        - 석준
+        - 운진
+        - 재영
+    validations:
+      required: true
+  - type: dropdown
+    id: category
+    attributes:
+      label: 수정 종류
+      options:
+        - 맛집 추가 / 수정 / 삭제
+        - 확정 일정 / 시간 / 메모 수정
+        - 숙소 / 항공편 / 체크리스트 수정
+        - 디자인 / 기능 개선
+        - 기타
+    validations:
+      required: true
+  - type: textarea
+    id: details
+    attributes:
+      label: 수정할 내용
+      description: 구체적으로 적어줄수록 AI가 정확하게 반영합니다.
+      placeholder: |
+        예시 1) 맛집 리스트에 '스프카레 피칸티(Picante)' 추가해줘. 삿포로역 근처고 수프카레 카테고리야.
+        예시 2) Day 1 저녁 20:00 슈안 고다이 메모에 '예약자: 박준기 / 4명' 추가해줘.
+        예시 3) 출발 전 체크리스트에 '돼지코(110V 어댑터) 챙기기' 추가해줘.
+    validations:
+      required: true

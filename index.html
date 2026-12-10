@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 삿포로 4박 5일 공동 일정표 &amp; 숙소·맛집 통합 지도</title>
+
+  <!-- Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['"Noto Sans KR"', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'] },
+          colors: {
+            snow: '#f8fafc',
+            navy: '#0f172a',
+            ice: '#0284c7',
+            iceSoft: '#e0f2fe',
+            warmGold: '#d97706',
+            warnRose: '#e11d48',
+            nearEmerald: '#059669',
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    .custom-pin { background: transparent !important; border: none !important; }
+    .acc-pin { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+    .acc-badge {
+      min-width: 46px; height: 30px; padding: 0 8px; border-radius: 9999px;
+      background: linear-gradient(135deg, #0f172a, #1e293b); color: #fff;
+      font-weight: 800; font-size: 12px; display: flex; align-items: center; justify-content: center; gap: 2px;
+      border: 2.5px solid #d97706; box-shadow: 0 5px 14px rgba(15,23,42,.45), 0 0 0 2px rgba(255,255,255,.9);
+      white-space: nowrap; transition: transform .18s ease;
+    }
+    .acc-pin:hover .acc-badge { transform: scale(1.1); }
+    .acc-tip { width: 0; height: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-top: 7px solid #d97706; margin-top: -1px; }
+    .acc-cap { margin-top: 2px; background: rgba(15,23,42,.92); color: #fde68a; font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 9999px; white-space: nowrap; border: 1px solid rgba(217,119,6,.7); }
+
+    .food-pin { display: flex; flex-direction: column; align-items: center; cursor: pointer; }
+    .food-dot {
+      width: 28px; height: 28px; border-radius: 9999px; display: flex; align-items: center; justify-content: center;
+      font-size: 14px; border: 2px solid #fff; box-shadow: 0 3px 9px rgba(15,23,42,.28); transition: transform .16s ease;
+    }
+    .food-pin:hover .food-dot { transform: scale(1.16); }
+    .food-pin.is-near .food-dot { width: 32px; height: 32px; font-size: 15px; box-shadow: 0 0 0 3px #059669, 0 5px 12px rgba(5,150,105,.4); }
+    .food-tag-near { margin-top: 2px; background: #059669; color: #fff; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 9999px; border: 1.5px solid #fff; white-space: nowrap; }
+    .food-pin.is-res .food-dot { width: 35px; height: 35px; font-size: 16px; background: linear-gradient(135deg,#e11d48,#be123c) !important; border: 2.5px solid #fbbf24; box-shadow: 0 0 0 3px rgba(225,29,72,.3), 0 6px 15px rgba(190,18,60,.45); }
+    .food-tag-res { margin-top: 2px; background: linear-gradient(135deg,#e11d48,#be123c); color: #fef3c7; font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 9999px; border: 1.5px solid #fbbf24; white-space: nowrap; }
+
+    .leaflet-popup-content-wrapper { border-radius: 14px !important; box-shadow: 0 12px 28px rgba(15,23,42,.2) !important; padding: 0 !important; }
+    .leaflet-popup-content { margin: 12px 14px !important; font-family: 'Noto Sans KR', sans-serif !important; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    @keyframes toastUp { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    .toast-anim { animation: toastUp .2s ease-out forwards; }
+
+    @media print {
+      @page { size: A4; margin: 10mm; }
+      body { background: #fff !important; color: #0f172a !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      header { background: #0f172a !important; color: #fff !important; border-radius: 12px !important; }
+      .no-print { display: none !important; }
+      .day-card, .print-avoid { display: block !important; break-inside: avoid; page-break-inside: avoid; margin-bottom: 12px !important; }
+      #map-wrapper { height: 280px !important; }
+    }
+  </style>
+</head>
+<body class="bg-snow text-navy font-sans antialiased">
+
+  <!-- 1. HERO HEADER -->
+  <header class="relative overflow-hidden bg-gradient-to-br from-navy via-[#172554] to-[#0b1324] text-white border-b border-slate-800">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-7">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="px-2.5 py-0.5 rounded-full bg-sky-400/15 border border-sky-300/30 text-sky-200 text-[11px] font-bold">❄️ SAPPORO WINTER 2026</span>
+            <span id="sync-badge" class="no-print px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 border border-sky-300/35 text-sky-100">💾 로컬 저장 모드</span>
+            <span id="sync-time" class="no-print hidden text-[11px] text-slate-300 tabular-nums"></span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">2026 삿포로 4박 5일 여행 일정표</h1>
+          <p class="text-xs sm:text-sm text-sky-100/85">2026.12.19(토) ~ 12.23(수) · 성인 4명 (준기 · 석준 · 운진 · 재영)</p>
+        </div>
+
+        <div class="no-print flex flex-wrap items-center gap-2 shrink-0">
+          <button type="button" data-action="sync-now" id="btn-sync-now" class="hidden px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-bold cursor-pointer">🔄 동기화</button>
+          <button type="button" data-action="request-ai-edit" class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer">🤖 AI 수정 요청</button>
+          <button type="button" data-action="open-modal" data-target="sheet-modal" class="px-3.5 py-2 rounded-xl bg-ice hover:bg-sky-500 text-white text-xs sm:text-sm font-bold shadow-sm cursor-pointer">☁️ 시트 연동</button>
+          <button type="button" data-action="open-modal" data-target="backup-modal" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white text-xs sm:text-sm font-semibold cursor-pointer">📦 백업/복원</button>
+          <button type="button" data-action="print-page" class="px-3.5 py-2 rounded-xl bg-white text-navy hover:bg-slate-100 text-xs sm:text-sm font-bold shadow-sm cursor-pointer">🖨️ 인쇄/PDF</button>
+        </div>
+      </div>
+
+      <!-- Author Selector -->
+      <div class="no-print mt-4 pt-3.5 border-t border-white/10 flex flex-wrap items-center gap-2">
+        <span class="text-xs font-bold text-sky-200/90">✏️ 현재 작성자:</span>
+        <div id="author-pills" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-7">
+
+    <!-- 2. FLIGHT SUMMARY -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 print-avoid">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold flex items-center gap-2"><span>✈️</span> 확정 항공편 요약</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">위탁 수하물 공통: 인당 1 × 15kg · 탑승객 배지를 누르면 작성자가 전환됩니다.</p>
+        </div>
+        <div id="passenger-badges" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+        <div class="rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50/75 to-white p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-ice text-white">가는 편 · 인천 T1 → 신치토세 I</span>
+            <span class="text-xs font-bold text-slate-500">12/19 (토)</span>
+          </div>
+          <div class="flex items-center justify-between gap-3 my-3">
+            <div><p class="text-2xl font-extrabold tabular-nums">09:40</p><p class="text-xs font-semibold text-slate-600">인천국제공항 T1</p></div>
+            <div class="flex-1 flex flex-col items-center px-2">
+              <span class="text-[11px] font-bold text-ice">2시간 40분</span>
+              <div class="w-full flex items-center gap-1 my-1"><span class="w-2 h-2 rounded-full bg-ice"></span><div class="flex-1 h-0.5 bg-sky-300"></div><span class="text-ice text-xs">✈</span></div>
+              <span class="text-[11px] text-slate-500">보잉 787 · 1×15kg</span>
+            </div>
+            <div class="text-right"><p class="text-2xl font-extrabold tabular-nums">12:20</p><p class="text-xs font-semibold text-slate-600">신치토세 공항 I</p></div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-sky-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-extrabold">에어프레미아 YP751</span>
+            <span class="px-2 py-0.5 rounded bg-white border border-slate-200 font-mono text-[11px]">예약번호 334639682973</span>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-navy text-white">오는 편 · 신치토세 I → 인천 T1</span>
+            <span class="text-xs font-bold text-slate-500">12/23 (수)</span>
+          </div>
+          <div class="flex items-center justify-between gap-3 my-3">
+            <div><p class="text-2xl font-extrabold tabular-nums">14:40</p><p class="text-xs font-semibold text-slate-600">신치토세 공항 I</p></div>
+            <div class="flex-1 flex flex-col items-center px-2">
+              <span class="text-[11px] font-bold text-navy">3시간 30분</span>
+              <div class="w-full flex items-center gap-1 my-1"><span class="w-2 h-2 rounded-full bg-navy"></span><div class="flex-1 h-0.5 bg-slate-300"></div><span class="text-navy text-xs">✈</span></div>
+              <span class="text-[11px] text-slate-500">B737MAX8 · 1×15kg</span>
+            </div>
+            <div class="text-right"><p class="text-2xl font-extrabold tabular-nums">18:10</p><p class="text-xs font-semibold text-slate-600">인천국제공항 T1</p></div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-extrabold">트리니티항공 TW264</span>
+            <span class="px-2 py-0.5 rounded bg-white border border-slate-200 font-mono text-[11px]">예약번호 334639834829</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE MAP -->
+    <section id="map-section" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-avoid">
+      <div class="px-5 py-4 sm:px-6 border-b border-slate-100 space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg sm:text-xl font-extrabold flex flex-wrap items-center gap-2">
+              <span>🗺️</span> 숙소 &amp; 맛집 통합 지도
+              <span id="map-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-iceSoft text-ice">숙소 3 · 맛집 33</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">숙소(🏨1~3), 예약확정(★), 숙소 750m 검증 맛집(에메랄드 링) 및 전체 후보를 한눈에 확인합니다.</p>
+          </div>
+          <div class="no-print flex flex-wrap items-center gap-1.5">
+            <button type="button" data-action="map-view" data-id="downtown" class="map-view-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-navy text-white cursor-pointer">시내·맛집 확대</button>
+            <button type="button" data-action="map-view" data-id="nearby750" class="map-view-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-50 text-nearEmerald border border-emerald-200 hover:bg-emerald-100 cursor-pointer">📍 숙소 750m 집중</button>
+            <button type="button" data-action="map-view" data-id="all" class="map-view-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">전체 보기</button>
+            <button type="button" data-action="map-view" data-id="stays" class="map-view-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">숙소만 보기</button>
+            <button type="button" data-action="toggle-circles" id="btn-circles" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-nearEmerald text-white cursor-pointer">⭕ 750m 원 ON</button>
+          </div>
+        </div>
+        <div id="map-filter-chips" class="no-print flex flex-wrap items-center gap-1.5"></div>
+      </div>
+
+      <div id="map-wrapper" class="relative isolate z-0 w-full h-[360px] md:h-[480px] bg-slate-200">
+        <div id="trip-map" class="w-full h-full"></div>
+
+        <!-- Tile Switcher -->
+        <div class="no-print absolute top-3 right-3 z-[1000] flex items-center bg-white/95 rounded-xl shadow border border-slate-200 p-1">
+          <button type="button" data-action="switch-tile" data-id="voyager" id="btn-tile-voyager" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-navy text-white cursor-pointer">Voyager</button>
+          <button type="button" data-action="switch-tile" data-id="osm" id="btn-tile-osm" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">OSM</button>
+        </div>
+
+        <!-- Loading Overlay -->
+        <div id="map-overlay" class="absolute inset-0 z-[1001] flex flex-col items-center justify-center bg-slate-100/90 p-6 text-center text-sm text-slate-600 gap-2">
+          <div class="w-7 h-7 rounded-full border-2 border-ice border-t-transparent animate-spin"></div>
+          <span id="map-overlay-text" class="font-semibold">Leaflet 지도를 불러오는 중입니다...</span>
+        </div>
+      </div>
+
+      <!-- 3 Accommodation Cards -->
+      <div class="p-4 sm:p-5 bg-slate-50/75 border-t border-slate-100">
+        <div id="stay-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+      </div>
+    </section>
+
+    <!-- 4. TABS + TIMELINE + RESTAURANT LIST -->
+    <section class="space-y-5">
+      <div id="main-tabs" class="no-print flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+      <div id="timeline-section" class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold flex items-center gap-2"><span>🗓️</span> 4박 5일 공동 타임라인</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">확정 일정만 고정되어 있습니다. 빈 시간대는 <strong>[+ 일정 추가]</strong> 또는 맛집 카드의 <strong>[+ 일정에 담기]</strong>로 채워보세요.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
+            <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">확정·항공</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-200">확정·숙소</span>
+            <span class="px-2 py-0.5 rounded-full bg-cyan-100 text-cyan-800 border border-cyan-200">확정·교통</span>
+            <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 border border-rose-300">확정·예약</span>
+            <span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-800 border border-violet-200">확정·투어</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200">직접 추가</span>
+          </div>
+        </div>
+        <div id="itinerary-list" class="space-y-5"></div>
+      </div>
+
+      <!-- Restaurant Candidate List -->
+      <div id="restaurants-section" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <h2 class="text-xl sm:text-2xl font-extrabold flex flex-wrap items-center gap-2">
+              <span>🍽️</span> 삿포로 맛집 후보 리스트
+              <span id="food-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">33곳</span>
+            </h2>
+            <p class="text-xs text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1 mt-1.5 inline-block font-semibold">
+              ⭐ 구글 3.9+ &amp; 타베로그 3.4+ 교집합 명물 + 숙소 750m 이내 7곳 + 12/19 예약확정 1곳
+            </p>
+          </div>
+          <div class="no-print flex flex-wrap items-center gap-2">
+            <input type="text" id="food-search" placeholder="식당명·메뉴 검색..." class="px-3.5 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-ice w-44 sm:w-56" />
+            <button type="button" data-action="toggle-fav-only" id="btn-fav-only" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-amber-100 hover:text-amber-800 cursor-pointer">
+              ⭐ 찜만 보기 (<span id="fav-count">0</span>)
+            </button>
+          </div>
+        </div>
+        <div id="food-cat-pills" class="no-print flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+        <div id="food-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- 5. CHECKLIST -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 print-avoid">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold flex items-center gap-2"><span>✅</span> 출발 전 체크리스트</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">체크 상태와 추가 항목은 자동 저장됩니다.</p>
+        </div>
+        <span id="chk-progress" class="text-sm font-extrabold text-ice">0 / 6 완료</span>
+      </div>
+      <form id="chk-form" class="no-print flex gap-2 mb-4">
+        <input type="text" id="chk-input" placeholder="새 준비물이나 확인 항목 입력..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ice" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-slate-800 text-white text-sm font-bold cursor-pointer shrink-0">추가</button>
+      </form>
+      <ul id="chk-list" class="space-y-2"></ul>
+    </section>
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 py-8 text-center text-xs text-slate-400">
+    2026 Sapporo Winter Trip · 2026.12.19(토) ~ 12.23(수) · Leaflet 1.9.4 &amp; Google Sheets Sync
+  </footer>
+
+  <!-- MODAL 1: ADD / EDIT EVENT -->
+  <div id="event-modal" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center bg-navy/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
+      <div class="px-6 py-4 bg-navy text-white flex items-center justify-between">
+        <h3 id="event-modal-title" class="font-extrabold text-base">➕ 새 일정 추가</h3>
+        <button type="button" data-action="close-modal" data-target="event-modal" class="text-slate-300 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form id="event-form" class="p-6 space-y-3.5">
+        <input type="hidden" id="ev-id" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="ev-day" class="block text-xs font-bold text-slate-600 mb-1">날짜 *</label>
+            <select id="ev-day" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+              <option value="day1">Day 1 (12/19 토)</option>
+              <option value="day2">Day 2 (12/20 일)</option>
+              <option value="day3">Day 3 (12/21 월)</option>
+              <option value="day4">Day 4 (12/22 화 · 비에이)</option>
+              <option value="day5">Day 5 (12/23 수)</option>
+            </select>
+          </div>
+          <div>
+            <label for="ev-time" class="block text-xs font-bold text-slate-600 mb-1">시간 *</label>
+            <input type="time" id="ev-time" value="18:30" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="ev-cat" class="block text-xs font-bold text-slate-600 mb-1">카테고리 *</label>
+            <select id="ev-cat" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+              <option value="식사">식사</option><option value="카페">카페</option><option value="관광">관광</option>
+              <option value="이동">이동</option><option value="쇼핑">쇼핑</option><option value="휴식">휴식</option><option value="기타">기타</option>
+            </select>
+          </div>
+          <div>
+            <label for="ev-author" class="block text-xs font-bold text-slate-600 mb-1">작성자 *</label>
+            <select id="ev-author" required class="w-full px-3 py-2 rounded-xl border border-slate-200 text-sm">
+              <option value="준기">준기</option><option value="석준">석준</option><option value="운진">운진</option><option value="재영">재영</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label for="ev-title" class="block text-xs font-bold text-slate-600 mb-1">일정 제목 *</label>
+          <input type="text" id="ev-title" required placeholder="예: 라멘 목요일 점심" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div>
+          <label for="ev-memo" class="block text-xs font-bold text-slate-600 mb-1">메모 (선택)</label>
+          <textarea id="ev-memo" rows="2" placeholder="메모 입력..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm"></textarea>
+        </div>
+        <div>
+          <label for="ev-link" class="block text-xs font-bold text-slate-600 mb-1">참고 링크 URL (선택)</label>
+          <input type="url" id="ev-link" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-sm" />
+        </div>
+        <div class="pt-2 flex justify-end gap-2">
+          <button type="button" data-action="close-modal" data-target="event-modal" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold cursor-pointer">취소</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-ice hover:bg-sky-700 text-white text-sm font-bold cursor-pointer">저장하기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: FIXED ITEM MEMO -->
+  <div id="fixed-note-modal" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center bg-navy/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full overflow-hidden border border-slate-200">
+      <div class="px-6 py-4 bg-navy text-white flex items-center justify-between">
+        <h3 class="font-extrabold text-base">📝 확정 일정 메모</h3>
+        <button type="button" data-action="close-modal" data-target="fixed-note-modal" class="text-slate-300 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <form id="fixed-note-form" class="p-6 space-y-4">
+        <input type="hidden" id="fn-id" />
+        <p id="fn-title" class="text-sm font-bold bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-200"></p>
+        <textarea id="fn-input" rows="3" placeholder="메모 입력 (비우고 저장하면 삭제)" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm"></textarea>
+        <div class="flex justify-end gap-2">
+          <button type="button" data-action="close-modal" data-target="fixed-note-modal" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold cursor-pointer">취소</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-ice hover:bg-sky-700 text-white text-sm font-bold cursor-pointer">저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: GOOGLE SHEETS SYNC -->
+  <div id="sheet-modal" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center bg-navy/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden border border-slate-200">
+      <div class="px-6 py-4 bg-navy text-white flex items-center justify-between shrink-0">
+        <h3 class="font-extrabold text-base">☁️ 구글 시트 실시간 공동 편집 연동</h3>
+        <button type="button" data-action="close-modal" data-target="sheet-modal" class="text-slate-300 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="p-6 space-y-4 overflow-y-auto">
+        <div class="rounded-xl bg-sky-50 border border-sky-200 p-4 text-xs text-sky-950 space-y-1 leading-relaxed">
+          <p class="font-extrabold text-sm text-navy">🚀 3단계 연동 가이드 (무료 · 15초 자동 동기화)</p>
+          <ol class="list-decimal list-inside space-y-1">
+            <li>PC에서 <code>sheets.new</code>로 새 스프레드시트를 열고 <strong>확장 프로그램 &gt; Apps Script</strong>를 엽니다.</li>
+            <li>기존 코드를 지우고 아래 <strong>Code.gs</strong>를 붙여넣어 저장 후, <strong>배포 &gt; 새 배포 &gt; 웹 앱 (액세스: 모든 사용자)</strong>으로 배포합니다.</li>
+            <li>발급된 <code>https://script.google.com/macros/s/.../exec</code> URL을 아래에 입력해 저장하세요.</li>
+          </ol>
+        </div>
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold">Code.gs (Apps Script 코드)</span>
+            <button type="button" data-action="copy-gas" class="px-3 py-1.5 rounded-lg bg-navy text-white text-xs font-bold cursor-pointer">📋 Code.gs 복사</button>
+          </div>
+          <pre id="gas-code-view" class="bg-slate-900 text-sky-100 rounded-xl p-3.5 text-[11px] font-mono overflow-x-auto max-h-44"></pre>
+        </div>
+        <div>
+          <label for="script-url-input" class="block text-xs font-bold text-slate-600 mb-1">배포된 Apps Script 웹 앱 URL</label>
+          <input type="url" id="script-url-input" placeholder="https://script.google.com/macros/s/.../exec" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs font-mono" />
+        </div>
+        <div class="flex flex-wrap justify-between gap-2 pt-1">
+          <button type="button" data-action="disconnect-sheet" class="px-3.5 py-2 rounded-xl bg-rose-50 text-warnRose border border-rose-200 text-xs font-bold cursor-pointer">연동 해제</button>
+          <div class="flex gap-2">
+            <button type="button" data-action="test-sheet" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">연결 테스트</button>
+            <button type="button" data-action="save-sheet" class="px-4 py-2 rounded-xl bg-ice text-white text-xs font-bold cursor-pointer">저장 및 연동</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: BACKUP / RESTORE -->
+  <div id="backup-modal" class="no-print hidden fixed inset-0 z-50 flex items-center justify-center bg-navy/60 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-slate-200">
+      <div class="px-6 py-4 bg-navy text-white flex items-center justify-between">
+        <h3 class="font-extrabold text-base">📦 JSON 백업 / 복원 &amp; 초기화</h3>
+        <button type="button" data-action="close-modal" data-target="backup-modal" class="text-slate-300 hover:text-white text-xl leading-none cursor-pointer">&times;</button>
+      </div>
+      <div class="p-6 space-y-4">
+        <div class="space-y-2">
+          <h4 class="text-sm font-bold">1. 현재 일정 내보내기</h4>
+          <div class="flex gap-2">
+            <button type="button" data-action="download-json" class="px-3.5 py-2 rounded-xl bg-ice text-white text-xs font-bold cursor-pointer">JSON 다운로드</button>
+            <button type="button" data-action="copy-json" class="px-3.5 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">JSON 복사</button>
+          </div>
+        </div>
+        <hr class="border-slate-100" />
+        <div class="space-y-2">
+          <h4 class="text-sm font-bold">2. 일정 불러오기 (복원)</h4>
+          <input type="file" id="import-file" accept=".json,application/json" class="block w-full text-xs text-slate-500 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-iceSoft file:text-navy cursor-pointer" />
+          <textarea id="import-text" rows="3" placeholder="또는 JSON 텍스트 붙여넣기..." class="w-full px-3 py-2 rounded-xl border border-slate-200 text-xs font-mono"></textarea>
+          <button type="button" data-action="apply-import" class="px-4 py-2 rounded-xl bg-navy text-white text-xs font-bold cursor-pointer">적용하기</button>
+        </div>
+        <hr class="border-slate-100" />
+        <div class="space-y-2">
+          <h4 class="text-sm font-bold text-warnRose">3. 초기화</h4>
+          <div id="reset-step1">
+            <button type="button" data-action="reset-ask" class="px-3.5 py-2 rounded-xl bg-rose-50 text-warnRose border border-rose-200 text-xs font-bold cursor-pointer">확정 일정만 남기고 초기화</button>
+          </div>
+          <div id="reset-step2" class="hidden flex items-center gap-2 p-3 rounded-xl bg-rose-50 border border-rose-200">
+            <span class="text-xs font-bold text-rose-800 flex-1">추가 일정·메모·찜 기록을 모두 초기화할까요?</span>
+            <button type="button" data-action="reset-confirm" class="px-3 py-1.5 rounded-lg bg-warnRose text-white text-xs font-bold cursor-pointer">초기화</button>
+            <button type="button" data-action="reset-cancel" class="px-3 py-1.5 rounded-lg bg-white text-slate-600 border border-slate-200 text-xs font-bold cursor-pointer">취소</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-box" class="no-print fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // =========================================================
+      // 1. SAFE STORAGE (Iframe / Sandbox Safe)
+      // =========================================================
+      const safeStorage = (function () {
+        const mem = new Map();
+        let ok = false;
+        try {
+          window.localStorage.setItem('__sp_test__', '1');
+          window.localStorage.removeItem('__sp_test__');
+          ok = true;
+        } catch (e) { ok = false; }
+        return {
+          get(k) {
+            try { if (ok) return window.localStorage.getItem(k); } catch (e) {}
+            return mem.has(k) ? mem.get(k) : null;
+          },
+          set(k, v) {
+            const s = String(v);
+            mem.set(k, s);
+            try { if (ok) window.localStorage.setItem(k, s); } catch (e) {}
+          },
+          del(k) {
+            mem.delete(k);
+            try { if (ok) window.localStorage.removeItem(k); } catch (e) {}
+          },
+        };
+      })();
+
+      // =========================================================
+      // 2. CONFIG & APPS SCRIPT CODE (Array Joined, No Nested Backticks)
+      // =========================================================
+      const DEFAULT_SCRIPT_URL = '';
+      const DEFAULT_GITHUB_REPO = ''; // 예: 'username/sapporo-2026-trip' (GitHub Pages에서는 자동 감지됨)
+      const KEY_URL = 'sapporo2026_v6_url';
+      const KEY_STATE = 'sapporo2026_v6_state';
+      const KEY_AUTHOR = 'sapporo2026_v6_author';
+
+      const GAS_CODE = [
+        'function doGet(e) { return jsonOut_(loadState_()); }',
+        'function doPost(e) {',
+        '  var lock = LockService.getScriptLock();',
+        '  lock.waitLock(10000);',
+        '  try {',
+        '    var p = JSON.parse((e.postData && e.postData.contents) || "{}");',
+        '    var st = loadState_();',
+        '    if (p.action === "add" && p.event) st.customEvents.push(p.event);',
+        '    else if (p.action === "update" && p.event) {',
+        '      var i = st.customEvents.findIndex(function(x){ return x.id === p.event.id; });',
+        '      if (i >= 0) st.customEvents[i] = p.event;',
+        '    } else if (p.action === "delete" && p.id) {',
+        '      st.customEvents = st.customEvents.filter(function(x){ return x.id !== p.id; });',
+        '    } else if (p.action === "memo" && p.fixedId) {',
+        '      if (p.note) st.fixedNotes[p.fixedId] = p.note; else delete st.fixedNotes[p.fixedId];',
+        '    } else if (p.action === "checklist" && Array.isArray(p.checklist)) {',
+        '      st.checklist = p.checklist;',
+        '    } else if (p.action === "foodFlag" && p.foodId) {',
+        '      st.foodMarks = st.foodMarks || {};',
+        '      var cur = st.foodMarks[p.foodId] || { fav: false, visited: false };',
+        '      if (typeof p.fav === "boolean") cur.fav = p.fav;',
+        '      if (typeof p.visited === "boolean") cur.visited = p.visited;',
+        '      if (!cur.fav && !cur.visited) delete st.foodMarks[p.foodId]; else st.foodMarks[p.foodId] = cur;',
+        '    } else if (p.action === "sync" && p.state) { st = p.state; }',
+        '    st.updatedAt = new Date().toISOString();',
+        '    saveState_(st);',
+        '    return jsonOut_(st);',
+        '  } finally { lock.releaseLock(); }',
+        '}',
+        'function getSheet_() { var ss = SpreadsheetApp.getActiveSpreadsheet(); return ss.getSheetByName("SapporoDB") || ss.insertSheet("SapporoDB"); }',
+        'function loadState_() {',
+        '  var raw = getSheet_().getRange("A1").getValue();',
+        '  if (raw) { try { var d = JSON.parse(raw); d.ok = true; return d; } catch(err) {} }',
+        '  return { ok: true, customEvents: [], fixedNotes: {}, foodMarks: {}, checklist: null, updatedAt: "" };',
+        '}',
+        'function saveState_(st) { getSheet_().getRange("A1").setValue(JSON.stringify(st)); }',
+        'function jsonOut_(o) { o.ok = true; return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }'
+      ].join('\n');
+
+      // =========================================================
+      // 3. STATIC DATA
+      // =========================================================
+      const PASSENGERS = [
+        { name: '준기', eng: 'PARK/JUNGI' },
+        { name: '석준', eng: 'SON/SEOKJUN' },
+        { name: '운진', eng: 'YEO/WOONJIN' },
+        { name: '재영', eng: 'KANG/JAEYEONG' },
+      ];
+
+      const STAYS = [
+        {
+          id: 'stay1', num: 1, label: '1박 (12/19~20)', short: '1박 W14',
+          name: 'Minn Sapporo Odori W14',
+          addr: '미나미 1조 니시 14초메 1-235 (우편번호 060-0061)',
+          io: '체크인 15:00 / 체크아웃 10:00',
+          extra: 'Visit Japan Web 등록 우편번호: 060-0061',
+          coords: [43.0572725, 141.3363651], zoom: 15, circle: true,
+        },
+        {
+          id: 'stay2', num: 2, label: '2박 (12/20~21)', short: '2박 조잔케이',
+          name: '쇼게쓰 그랜드 호텔',
+          addr: '조잔케이 온천 (Jozankei Onsen)',
+          io: '체크인 15:00 / 체크아웃 11:00',
+          extra: '가족 Half Board(석식+조식) · 예약번호 2611141740030103 (YEO WOONJIN)',
+          coords: [42.9693, 141.1642], zoom: 14, circle: false,
+        },
+        {
+          id: 'stay3', num: 3, label: '3~4박 (12/21~23)', short: '3~4박 Hal',
+          name: '삿포로의 숙소 (호스트 Hal)',
+          addr: '미나미 9조 니시 15초메 3-27',
+          io: '체크인 15:00 / 체크아웃 10:00',
+          extra: '시내 서남쪽 · 노면전차 인근 (라멘 백명점 2곳 도보권)',
+          coords: [43.0465962, 141.334647], zoom: 15, circle: true,
+        },
+      ];
+
+      const CATS = {
+        kaisen: { label: '카이센동', icon: '🐟', color: '#0284c7', badge: 'bg-sky-50 text-sky-800 border-sky-200' },
+        curry: { label: '수프카레', icon: '🍛', color: '#ea580c', badge: 'bg-orange-50 text-orange-800 border-orange-200' },
+        ramen: { label: '라멘', icon: '🍜', color: '#dc2626', badge: 'bg-red-50 text-red-800 border-red-200' },
+        jingisukan: { label: '징기스칸', icon: '🐑', color: '#7c3aed', badge: 'bg-violet-50 text-violet-800 border-violet-200' },
+        sushi: { label: '초밥', icon: '🍣', color: '#0d9488', badge: 'bg-teal-50 text-teal-800 border-teal-200' },
+        etc: { label: '기타·이자카야', icon: '🍻', color: '#475569', badge: 'bg-slate-100 text-slate-700 border-slate-200' },
+      };
+
+      const RESTAURANTS = [
+        // 예약확정 1곳
+        { id: 'r00', name: '슈안 고다이 (酒庵 五醍)', cat: 'etc', coords: [43.0524587, 141.3531819], rating: '구글 4.3 (리뷰 322)', closed: '일 휴무 (12/19 토 정상)', warn: false, isReserved: true, memo: '12/19 20:00 예약확정 · 스스키노 이자카야 (南7条西4丁目2-18) · W14에서 시덴 26분 / 택시 7~10분', downtown: true },
+        // 750m 숙소인근 7곳 (W14 4곳 + Hal 3곳)
+        { id: 'r01', name: 'さっぽろルーカレーNAGAMIYA', cat: 'curry', coords: [43.0582, 141.3372], rating: '구글 4.0 · 백명점', closed: '수·목 휴무', warn: false, isNear: true, nearTag: 'W14 750m', memo: '1박 W14 도보 2분. 무첨가 스파이스 루카레 백명점.', downtown: true },
+        { id: 'r02', name: '호테이 본점 (中国料理 布袋)', cat: 'etc', coords: [43.0583, 141.3439], rating: '구글 4.2 · 타베로그 3.5+', closed: '부정기 휴무', warn: false, isNear: true, nearTag: 'W14 750m', memo: '1박 W14 도보 8분. 삿포로 소울푸드 잔기(닭튀김) & 마보멘.', downtown: true },
+        { id: 'r03', name: '黒岩咖哩飯店 本店', cat: 'curry', coords: [43.0604, 141.3441], rating: '구글 4.3 · 백명점', closed: '토·일 휴무 (평일만)', warn: true, isNear: true, nearTag: 'W14 750m', memo: '1박 W14 도보 10분. 스파이스 카레 백명점. 월~수 평일 점심 추천.', downtown: true },
+        { id: 'r04', name: 'Kunimi Steak', cat: 'etc', coords: [43.0558, 141.3446], rating: '구글 4.5 · 타베로그 3.5대', closed: '목·금 영업주의', warn: true, isNear: true, nearTag: 'W14 750m', memo: '1박 W14 도보 9분. 홋카이도산 적신 스테이크동. 영업일 사전 확인 필수.', downtown: true },
+        { id: 'r05', name: '삿포로 본노카제 (凡の風)', cat: 'ramen', coords: [43.0479, 141.3346], rating: '구글 4.0 · 백명점', closed: '수·목 휴무', warn: true, isNear: true, nearTag: 'Hal 750m', memo: '3~4박 Hal 도보 2분. 라멘 백명점. 닭 육수 중화소바·시오소바.', downtown: true },
+        { id: 'r06', name: '라멘 목요일 (らーめん木曜日)', cat: 'ramen', coords: [43.0489, 141.3358], rating: '구글 4.3 · 타베로그 3.71', closed: '일 휴무 · 점심한정', warn: false, isNear: true, nearTag: 'Hal 750m', memo: '3~4박 Hal 도보 4분. 니보시(멸치) 라멘 & 자가제면 최상위권 백명점.', downtown: true },
+        { id: 'r07', name: '니시혼덴도리 수프카레', cat: 'curry', coords: [43.0468, 141.3379], rating: '구글 4.1 · 타베로그 3.57', closed: '수 휴무 · 예약가능', warn: false, isNear: true, nearTag: 'Hal 750m', memo: '3~4박 Hal 도보 4분. 크리미 새우·코코넛 육수. 브레이크타임 없음.', downtown: true },
+        // 카이센동 3곳
+        { id: 'r08', name: '니조시장 오이소 (大磯)', cat: 'kaisen', coords: [43.0587, 141.3596], rating: '구글 4.2 · 타베로그 3.5+', closed: '수 휴무', warn: false, memo: '니조시장 대표 카이센동 맛집.', downtown: true },
+        { id: 'r09', name: '카이센마루 (海鮮丸)', cat: 'kaisen', coords: [43.0558, 141.3535], rating: '구글 4.1 · 타베로그 3.4+', closed: '무휴(변동)', warn: false, memo: '신선한 해산물 덮밥 후보.', downtown: true },
+        { id: 'r10', name: '오타루 삼각시장', cat: 'kaisen', coords: [43.1987, 140.9935], rating: '구글 4.2 · 타베로그 3.5+', closed: '무휴', warn: false, memo: '오타루역 바로 옆 카이센동 명소.', downtown: false },
+        // 수프카레 5곳
+        { id: 'r11', name: '수프카레 스아게+ (Suage+)', cat: 'curry', coords: [43.0557, 141.3513], rating: '구글 4.3 · 타베로그 3.6+', closed: '예약불가 · 오픈런', warn: false, memo: '숯불향 꼬치 채소 & 치킨. 매운맛 단계 올려서 추천!', downtown: true },
+        { id: 'r12', name: '스아게4 미레도점', cat: 'curry', coords: [43.0647, 141.3516], rating: '구글 4.2 · 타베로그 3.5+', closed: '삿포로역 동선최적', warn: false, memo: 'Day 2 조잔케이 송영버스(14:00) 탑승 전 점심 동선 최강.', downtown: true },
+        { id: 'r13', name: '사무라이 수프카레 사쿠라점', cat: 'curry', coords: [43.0566, 141.3526], rating: '구글 4.2 · 타베로그 3.5+', closed: '채소 20종 진한 국물', warn: false, memo: '걸쭉하고 진한 채소 베이스 수프카레.', downtown: true },
+        { id: 'r14', name: '가라쿠 본점 (GARAKU)', cat: 'curry', coords: [43.0576, 141.3555], rating: '구글 4.3 · 타베로그 3.6+', closed: '현장 번호표', warn: false, memo: '가쓰오 다시 감칠맛 + 향신료. 트레져와 인접.', downtown: true },
+        { id: 'r15', name: '수프카레 트레져 (TREASURE)', cat: 'curry', coords: [43.0578, 141.3552], rating: '구글 4.3 · 타베로그 3.5+', closed: '조기마감 주의', warn: false, memo: '가라쿠 자매점. 허브 향 진한 국물 & 잔기 사이드.', downtown: true },
+        // 라멘 5곳
+        { id: 'r16', name: '신게츠 (시오/쇼유 라멘)', cat: 'ramen', coords: [43.0548, 141.3504], rating: '구글 4.2 · 타베로그 3.5+', closed: '영업시간 확인', warn: false, memo: '시오·쇼유 라멘 유명 맛집.', downtown: true },
+        { id: 'r17', name: '에비소바 이치켄 본점', cat: 'ramen', coords: [43.0488, 141.3516], rating: '구글 4.3 · 타베로그 3.7+', closed: '수 휴무 주의', warn: true, memo: '진한 새우 육수 라멘 본점.', downtown: true },
+        { id: 'r18', name: '에비소바 이치켄 신치토세 공항점', cat: 'ramen', coords: [42.7875, 141.6813], rating: '구글 4.2 · 타베로그 3.6+', closed: '출국 추천', warn: false, memo: '공항 3층 라멘도조. 12/23 출국 전 강추!', downtown: false },
+        { id: 'r19', name: '멘야 유키카제 본점', cat: 'ramen', coords: [43.0518, 141.3521], rating: '구글 4.3 · 타베로그 3.6+', closed: '저녁·심야 전용', warn: false, memo: '진한 미소라멘. 스스키노 2차·해장 최적.', downtown: true },
+        { id: 'r20', name: '라멘 신겐 남6조점 (信玄)', cat: 'ramen', coords: [43.0527, 141.3471], rating: '구글 4.3 · 타베로그 3.7+', closed: '웨이팅 긴 편', warn: false, memo: '코쿠우마 미소라멘 & 볶음밥 명가.', downtown: true },
+        // 징기스칸 3곳
+        { id: 'r21', name: '다루마 본점 (だるま)', cat: 'jingisukan', coords: [43.0543, 141.3531], rating: '구글 4.2 · 타베로그 3.6+', closed: '예약불가 · 웨이팅', warn: false, memo: '삿포로 대표 징기스칸 노포.', downtown: true },
+        { id: 'r22', name: '마사진 (징기스칸)', cat: 'jingisukan', coords: [43.0551, 141.3540], rating: '구글 4.2 · 타베로그 3.5+', closed: '예약 확인', warn: false, memo: '스스키노 인기 징기스칸 후보.', downtown: true },
+        { id: 'r23', name: '히게노우시 본점', cat: 'jingisukan', coords: [43.0549, 141.3518], rating: '구글 4.4 · 타베로그 3.5+', closed: '예약 권장', warn: false, memo: '생양고기 숯불구이. 잡내 적고 고기 질 우수.', downtown: true },
+        // 초밥 2곳
+        { id: 'r24', name: '회전초밥 토리톤 도요히라점', cat: 'sushi', coords: [43.0531, 141.3774], rating: '구글 4.4 · 타베로그 3.6+', closed: '웨이팅 주의', warn: false, memo: '홋카이도 1티어 회전초밥.', downtown: true },
+        { id: 'r25', name: '카즈이센 / 하나마루 스텔라플레이스점', cat: 'sushi', coords: [43.0684, 141.3511], rating: '구글 4.2 · 타베로그 3.5+', closed: '삿포로역 6층', warn: false, memo: '삿포로역 직결 제철 회전초밥.', downtown: true },
+        // 기타·이자카야 9곳
+        { id: 'r26', name: '우동 이츠키 (いつき)', cat: 'etc', coords: [43.0561, 141.3542], rating: '구글 4.2 · 타베로그 3.5+', closed: '일 휴무 주의', warn: true, memo: '봇카케 우동 & 바삭한 튀김 맛집.', downtown: true },
+        { id: 'r27', name: '모즈노 아사다치', cat: 'etc', coords: [43.0554, 141.3538], rating: '구글 4.3 · 타베로그 3.5+', closed: '예약 권장', warn: false, memo: '술 한잔하기 좋은 이자카야 & 전골 강추.', downtown: true },
+        { id: 'r28', name: '미라이 카레 코리스', cat: 'etc', coords: [43.0579, 141.3503], rating: '구글 4.3 · 타베로그 3.5+', closed: '인도카레', warn: false, memo: '깊은 풍미의 인도·스파이스 카레.', downtown: true },
+        { id: 'r29', name: '커리하우스 콜롬보', cat: 'etc', coords: [43.0663, 141.3527], rating: '구글 4.2 · 타베로그 3.6+', closed: '삿포로역 인근', warn: false, memo: '1973년 노포 루카레. 루 리필 서비스.', downtown: true },
+        { id: 'r30', name: '牛しゃぶ牛すき 禅 (젠)', cat: 'etc', coords: [43.0568, 141.3515], rating: '구글 4.3 · 타베로그 3.5+', closed: '예약 권장', warn: false, memo: '홋카이도산 소고기 스키야키·샤브샤브.', downtown: true },
+        { id: 'r31', name: 'STEAKHAMBURG ひげ 南5条本通', cat: 'etc', coords: [43.0541, 141.3510], rating: '구글 4.2 · 타베로그 3.5+', closed: '화 휴무 확인', warn: false, memo: '육즙 가득 철판 햄버그스테이크.', downtown: true },
+        { id: 'r32', name: '함바그 토시 (Toshi)', cat: 'etc', coords: [43.0570, 141.3508], rating: '구글 4.3 · 타베로그 3.6+', closed: '월 휴무 주의', warn: true, memo: '구운 채소 샐러드와 수제 함바그.', downtown: true },
+        { id: 'r33', name: '마루하치 뽀빠이', cat: 'etc', coords: [43.0545, 141.3525], rating: '구글 4.1 · 타베로그 3.4+', closed: '영업/이전 확인주의', warn: true, memo: '야키토리 후보. 방문 전 영업 여부 반드시 확인.', downtown: true },
+        { id: 'r34', name: '잇핀 스텔라플레이스점', cat: 'etc', coords: [43.0685, 141.3512], rating: '구글 4.2 · 타베로그 3.5+', closed: '삿포로역 6층', warn: false, memo: '오비히로식 숯불 돼지고기 덮밥(부타동).', downtown: true },
+      ];
+
+      const BIEI_SUB = [
+        { time: '07:30', text: '삿포로역 북광장 공중화장실 앞 미팅 (여행 한 그릇 깃발)' },
+        { time: '07:50', text: '투어 정시 출발 (라이카 사진 촬영 포함)' },
+        { time: '09:00', text: '스나가와 오아시스 휴게소 경유' },
+        { time: '10:45', text: '크리스마스 나무 (30~40분 체류)' },
+        { time: '11:40', text: '비에이역 자유 점심 (1시간 30분 체류)' },
+        { time: '13:35', text: '흰수염 폭포 (20~30분 체류)' },
+        { time: '14:25', text: '탁신관 자작나무 숲 (40~50분 체류)' },
+        { time: '17:15', text: '이와미자와 휴게소 경유' },
+        { time: '18:05', text: '다이와 로이네트 호텔 스스키노 앞 하차' },
+      ];
+
+      const DAYS = [
+        {
+          id: 'day1', tag: 'Day 1', date: '12/19 (토)', stay: '1박 · Minn Sapporo Odori W14', stayCls: 'bg-amber-50 text-amber-900 border-amber-200',
+          fixed: [
+            { fid: 'd1_flt', time: '09:40', range: '09:40~12:20', type: '항공', title: '인천 T1 → 신치토세 공항 I (에어프레미아 YP751)', desc: '보잉 787 · 2시간 40분 · 수하물 1×15kg · 예약번호 334639682973' },
+            { fid: 'd1_in', time: '15:00', range: '15:00', type: '숙소', title: 'Minn Sapporo Odori W14 체크인', desc: '미나미 1조 니시 14초메 1-235 · 우편번호 060-0061' },
+            { fid: 'd1_din', time: '20:00', range: '20:00', type: '예약', title: '🍶 슈안 고다이 (酒庵 五醍) 이자카야 예약 확정', desc: '스스키노 남쪽 (南7条西4丁目2-18) · W14에서 시덴 약 26분 / 4인 택시 약 7~10분', mapId: 'r00' },
+          ],
+        },
+        {
+          id: 'day2', tag: 'Day 2', date: '12/20 (일)', stay: '2박 · 쇼게쓰 그랜드 호텔 (Half Board)', stayCls: 'bg-indigo-50 text-indigo-900 border-indigo-200',
+          fixed: [
+            { fid: 'd2_out', time: '10:00', range: '10:00', type: '숙소', title: 'Minn Sapporo Odori W14 체크아웃', desc: '체크아웃 후 삿포로역 코인라커 보관 추천' },
+            { fid: 'd2_bus', time: '13:45', range: '13:45~15:10', type: '교통', title: '🚌 쇼게쓰 그랜드 호텔 송영버스', desc: '삿포로역 북쪽 출구(동쪽) 단체버스 승강장 13:45 접수 / 14:00 출발 → 15:10 도착 · 노란 점퍼 스태프 · 예약자 YEO WOONJIN · 편도 1,000엔 · 공사 중 동서 통행 불가 주의' },
+            { fid: 'd2_in', time: '15:00', range: '15:00', type: '숙소', title: '쇼게쓰 그랜드 호텔 체크인', desc: '조잔케이 온천 · 가족 Half Board(석식+조식 포함) · 예약번호 2611141740030103' },
+          ],
+        },
+        {
+          id: 'day3', tag: 'Day 3', date: '12/21 (월)', stay: '3~4박 · 삿포로의 숙소 (호스트 Hal)', stayCls: 'bg-sky-50 text-sky-900 border-sky-200',
+          fixed: [
+            { fid: 'd3_bus', time: '10:30', range: '10:30~11:45', type: '교통', title: '🚌 쇼게쓰 그랜드 호텔 샌딩버스', desc: '10:30 호텔 출발 → 11:45 삿포로역 북쪽 출구 도착 (11:00 전 체크아웃 완료)' },
+            { fid: 'd3_in', time: '15:00', range: '15:00', type: '숙소', title: '3~4박 숙소 (호스트 Hal) 체크인', desc: '미나미 9조 니시 15초메 3-27' },
+          ],
+        },
+        {
+          id: 'day4', tag: 'Day 4', date: '12/22 (화)', stay: '3~4박 · 삿포로의 숙소 (호스트 Hal)', stayCls: 'bg-sky-50 text-sky-900 border-sky-200',
+          isTour: true, tourUrl: 'https://experiences.myrealtrip.com/products/3425917',
+          fixed: [
+            { fid: 'd4_uber', time: '07:05', range: '07:05~07:25', type: '교통', title: '🚕 우버(Uber) 이동: 숙소 → 삿포로역 북광장', desc: '4인 1대 약 1,300~1,700엔 · 12/21 밤 사전 예약 권장 · 목적지: 札幌駅北口駅前広場' },
+            { fid: 'd4_biei', time: '07:30', range: '07:30~18:05', type: '투어', title: '여행 한 그릇 비에이 버스 투어 (스스키노 하차 확정)', desc: '라이카 촬영 포함 · 18:05 다이와 로이네트 호텔 스스키노 앞 하차', sub: BIEI_SUB },
+          ],
+        },
+        {
+          id: 'day5', tag: 'Day 5', date: '12/23 (수)', stay: '귀국일 ✈️', stayCls: 'bg-slate-100 text-slate-700 border-slate-200',
+          fixed: [
+            { fid: 'd5_out', time: '10:00', range: '10:00', type: '숙소', title: '3~4박 숙소 (호스트 Hal) 체크아웃', desc: '체크아웃 후 신치토세 공항 여유 이동' },
+            { fid: 'd5_flt', time: '14:40', range: '14:40~18:10', type: '항공', title: '신치토세 공항 I → 인천 T1 (트리니티항공 TW264)', desc: 'B737MAX8 · 3시간 30분 · 수하물 1×15kg · 예약번호 334639834829' },
+          ],
+        },
+      ];
+
+      const DEFAULT_CHECKLIST = [
+        { id: 'c1', text: '쇼게쓰 그랜드 호텔 왕복 송영버스(12/20 14:00, 12/21 10:30) 사전 예약 확인', done: false },
+        { id: 'c2', text: '12/19 20:00 슈안 고다이 4인 예약 최종 확인', done: false },
+        { id: 'c3', text: '12/22 여행 한 그릇 비에이 투어 예약 확정 및 스스키노 하차 신청 확인', done: false },
+        { id: 'c4', text: '우버(Uber) 앱 설치·카드 등록 & 12/21 밤 다음날 07:05 북광장행 사전 예약', done: false },
+        { id: 'c5', text: 'Visit Japan Web 등록 (첫 숙소 우편번호 060-0061)', done: false },
+        { id: 'c6', text: '겨울 방한화·아이젠·애플페이 교통카드(Suica/PASMO) 준비', done: false },
+      ];
+
+      // =========================================================
+      // 4. APP STATE & HELPERS
+      // =========================================================
+      let state = loadLocal();
+      let currentAuthor = safeStorage.get(KEY_AUTHOR) || '준기';
+      let activeTab = 'all';
+      let activeFoodCat = 'all';
+      let foodQuery = '';
+      let favOnly = false;
+      let bieiOpen = false;
+
+      // Map state
+      let map = null;
+      let tileLayers = {};
+      let activeTile = 'voyager';
+      let tileErrCount = 0;
+      let stayLayer = null;
+      let circleLayer = null;
+      let foodLayer = null;
+      let stayMarkers = {};
+      let foodMarkers = {};
+      let showCircles = true;
+      let mapFilter = 'all'; // all | reserved | near | cat key
+
+      function getScriptUrl() {
+        return (DEFAULT_SCRIPT_URL || safeStorage.get(KEY_URL) || '').trim();
+      }
+
+      function getGithubRepo() {
+        if (DEFAULT_GITHUB_REPO) return DEFAULT_GITHUB_REPO.trim();
+        const host = window.location.hostname || '';
+        if (host.endsWith('.github.io')) {
+          const owner = host.slice(0, -'.github.io'.length);
+          const repo = (window.location.pathname || '/').split('/').filter(Boolean)[0] || (owner + '.github.io');
+          if (owner && repo) return owner + '/' + repo;
+        }
+        return '';
+      }
+
+      function defaultState() {
+        return {
+          customEvents: [],
+          fixedNotes: {},
+          foodMarks: {},
+          checklist: DEFAULT_CHECKLIST.map((x) => ({ ...x })),
+          updatedAt: '',
+        };
+      }
+
+      function loadLocal() {
+        try {
+          const raw = safeStorage.get(KEY_STATE);
+          if (!raw) return defaultState();
+          const p = JSON.parse(raw);
+          return {
+            customEvents: Array.isArray(p.customEvents) ? p.customEvents : [],
+            fixedNotes: p.fixedNotes && typeof p.fixedNotes === 'object' ? p.fixedNotes : {},
+            foodMarks: p.foodMarks && typeof p.foodMarks === 'object' ? p.foodMarks : {},
+            checklist: Array.isArray(p.checklist) ? p.checklist : DEFAULT_CHECKLIST.map((x) => ({ ...x })),
+            updatedAt: p.updatedAt || '',
+          };
+        } catch (e) { return defaultState(); }
+      }
+
+      function saveLocal() {
+        try { safeStorage.set(KEY_STATE, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function esc(s) {
+        return String(s == null ? '' : s)
+          .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+      }
+
+      function safeUrl(u) {
+        const s = String(u || '').trim();
+        return /^https?:\/\//i.test(s) ? s : '';
+      }
+
+      function gmapUrl(name, coords) {
+        return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(name + ' ' + coords[0] + ',' + coords[1]);
+      }
+
+      function toMin(t) {
+        const m = String(t || '').match(/(\d{1,2}):(\d{2})/);
+        return m ? parseInt(m[1], 10) * 60 + parseInt(m[2], 10) : 9999;
+      }
+
+      function haversineM(a, b) {
+        const R = 6371000;
+        const dLat = (b[0] - a[0]) * Math.PI / 180;
+        const dLon = (b[1] - a[1]) * Math.PI / 180;
+        const x = Math.sin(dLat / 2) ** 2 + Math.cos(a[0] * Math.PI / 180) * Math.cos(b[0] * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+        return Math.round(R * 2 * Math.atan2(Math.sqrt(x), Math.sqrt(1 - x)));
+      }
+
+      function fmtDist(m) {
+        return m < 1000 ? m + 'm' : (m / 1000).toFixed(1) + 'km';
+      }
+
+      function toast(msg, type) {
+        const box = document.getElementById('toast-box');
+        if (!box) return;
+        const cls = type === 'err' ? 'bg-warnRose' : type === 'ok' ? 'bg-nearEmerald' : 'bg-navy';
+        box.innerHTML = '<div class="toast-anim px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white shadow-lg ' + cls + '">' + esc(msg) + '</div>';
+        clearTimeout(toast._t);
+        toast._t = setTimeout(() => { box.innerHTML = ''; }, 2400);
+      }
+
+      function copyText(text, okMsg) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          toast(okMsg || '복사되었습니다.', 'ok');
+        } catch (e) {
+          toast('복사에 실패했습니다.', 'err');
+        }
+        ta.remove();
+      }
+
+      // =========================================================
+      // 5. SERVER SYNC (Only When URL Is Configured)
+      // =========================================================
+      function setSyncUI(mode) {
+        const badge = document.getElementById('sync-badge');
+        const btn = document.getElementById('btn-sync-now');
+        const tEl = document.getElementById('sync-time');
+        if (!badge) return;
+        if (mode === 'synced') {
+          badge.textContent = '☁️ 시트 연동됨';
+          badge.className = 'no-print px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 border border-emerald-300/40 text-emerald-100';
+          if (btn) btn.classList.remove('hidden');
+          if (tEl) {
+            const now = new Date();
+            tEl.textContent = '동기화 ' + String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+            tEl.classList.remove('hidden');
+          }
+        } else {
+          badge.textContent = '💾 로컬 저장 모드';
+          badge.className = 'no-print px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/20 border border-sky-300/35 text-sky-100';
+          if (btn) btn.classList.add('hidden');
+          if (tEl) tEl.classList.add('hidden');
+        }
+      }
+
+      async function pullServer(silent) {
+        const url = getScriptUrl();
+        if (!url) { setSyncUI('local'); return; }
+        try {
+          const res = await fetch(url + '?t=' + Date.now(), { redirect: 'follow' });
+          const data = await res.json();
+          if (data && data.ok) {
+            state = {
+              customEvents: Array.isArray(data.customEvents) ? data.customEvents : [],
+              fixedNotes: data.fixedNotes || {},
+              foodMarks: data.foodMarks || {},
+              checklist: Array.isArray(data.checklist) ? data.checklist : DEFAULT_CHECKLIST.map((x) => ({ ...x })),
+              updatedAt: data.updatedAt || '',
+            };
+            saveLocal();
+            setSyncUI('synced');
+            renderDynamic();
+            if (!silent) toast('구글 시트와 동기화되었습니다.', 'ok');
+          }
+        } catch (e) {
+          if (!silent) toast('시트 동기화 실패 (로컬 데이터 유지)', 'err');
+        }
+      }
+
+      async function mutate(payload, localFn) {
+        localFn();
+        saveLocal();
+        renderDynamic();
+        const url = getScriptUrl();
+        if (!url) return true;
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload),
+            redirect: 'follow',
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            state = {
+              customEvents: Array.isArray(data.customEvents) ? data.customEvents : state.customEvents,
+              fixedNotes: data.fixedNotes || state.fixedNotes,
+              foodMarks: data.foodMarks || state.foodMarks,
+              checklist: Array.isArray(data.checklist) ? data.checklist : state.checklist,
+              updatedAt: data.updatedAt || '',
+            };
+            saveLocal();
+            setSyncUI('synced');
+            renderDynamic();
+          }
+        } catch (e) {
+          toast('시트 저장 지연 (로컬에는 저장됨)', 'err');
+        }
+        return true;
+      }
+
+      // =========================================================
+      // 6. LEAFLET LOADER (cdnjs -> jsDelivr Fallback) & MAP INIT
+      // =========================================================
+      function loadLeafletAssets(cb) {
+        if (window.L) return cb();
+        const cdns = [
+          { css: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css', js: 'https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js' },
+          { css: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css', js: 'https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js' },
+        ];
+        function tryIdx(i) {
+          if (i >= cdns.length) {
+            const ov = document.getElementById('map-overlay-text');
+            if (ov) ov.textContent = '지도를 불러오지 못했습니다. 네트워크를 확인해 주세요.';
+            return;
+          }
+          const link = document.createElement('link');
+          link.rel = 'stylesheet';
+          link.href = cdns[i].css;
+          document.head.appendChild(link);
+
+          const sc = document.createElement('script');
+          sc.src = cdns[i].js;
+          sc.onload = () => { if (window.L) cb(); else tryIdx(i + 1); };
+          sc.onerror = () => tryIdx(i + 1);
+          document.head.appendChild(sc);
+        }
+        tryIdx(0);
+      }
+
+      function initMap() {
+        loadLeafletAssets(function () {
+          try {
+            const L = window.L;
+            map = L.map('trip-map', { scrollWheelZoom: false, zoomControl: true });
+
+            tileLayers.voyager = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+              attribution: '&copy; OSM &copy; CARTO', subdomains: 'abcd', maxZoom: 19,
+            });
+            tileLayers.osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+              attribution: '&copy; OpenStreetMap', maxZoom: 19,
+            });
+
+            tileLayers.voyager.on('tileerror', function () {
+              tileErrCount++;
+              if (tileErrCount >= 3 && activeTile === 'voyager') switchTile('osm');
+            });
+            tileLayers.voyager.addTo(map);
+
+            // 750m Circles
+            circleLayer = L.layerGroup().addTo(map);
+            STAYS.filter((s) => s.circle).forEach((s) => {
+              L.circle(s.coords, {
+                radius: 750, color: '#059669', weight: 1.5, dashArray: '6,6', fillColor: '#10b981', fillOpacity: 0.08,
+              }).addTo(circleLayer);
+            });
+
+            // Stays + Route Line
+            stayLayer = L.layerGroup().addTo(map);
+            L.polyline(STAYS.map((s) => s.coords), { color: '#0f172a', weight: 2.5, opacity: 0.65, dashArray: '7,8' }).addTo(stayLayer);
+
+            STAYS.forEach((s) => {
+              const icon = L.divIcon({
+                className: 'custom-pin',
+                html: '<div class="acc-pin"><div class="acc-badge">🏨 ' + s.num + '</div><div class="acc-tip"></div><div class="acc-cap">' + esc(s.short) + '</div></div>',
+                iconSize: [64, 54], iconAnchor: [32, 36], popupAnchor: [0, -34],
+              });
+              const popup = [
+                '<div class="min-w-[220px]">',
+                '<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-navy text-amber-300 mb-1">' + esc(s.label) + '</span>',
+                '<h3 class="font-extrabold text-sm text-navy">' + esc(s.name) + '</h3>',
+                '<p class="text-xs text-slate-600 mt-1">📌 ' + esc(s.addr) + '</p>',
+                '<p class="text-xs text-slate-600 mt-0.5">🕒 ' + esc(s.io) + '</p>',
+                '<p class="text-[11px] text-ice font-semibold mt-1">' + esc(s.extra) + '</p>',
+                '<a href="' + gmapUrl(s.name, s.coords) + '" target="_blank" rel="noopener noreferrer" class="mt-2.5 block text-center py-1.5 rounded-lg bg-navy text-white text-xs font-bold">Google 지도 열기 ↗</a>',
+                '</div>',
+              ].join('');
+              stayMarkers[s.id] = L.marker(s.coords, { icon, zIndexOffset: 1000 }).bindPopup(popup).addTo(stayLayer);
+            });
+
+            // Restaurants
+            foodLayer = L.layerGroup().addTo(map);
+            RESTAURANTS.forEach((r) => {
+              const c = CATS[r.cat];
+              const d1 = fmtDist(haversineM(STAYS[0].coords, r.coords));
+              const d3 = fmtDist(haversineM(STAYS[2].coords, r.coords));
+              const html = r.isReserved
+                ? '<div class="food-pin is-res"><div class="food-dot">🍶</div><span class="food-tag-res">★ 예약확정</span></div>'
+                : r.isNear
+                ? '<div class="food-pin is-near"><div class="food-dot" style="background:' + c.color + '">' + c.icon + '</div><span class="food-tag-near">750m</span></div>'
+                : '<div class="food-pin"><div class="food-dot" style="background:' + c.color + '">' + c.icon + '</div></div>';
+
+              const icon = L.divIcon({
+                className: 'custom-pin',
+                html,
+                iconSize: r.isReserved ? [66, 50] : r.isNear ? [40, 46] : [28, 28],
+                iconAnchor: r.isReserved ? [33, 18] : r.isNear ? [20, 16] : [14, 14],
+                popupAnchor: [0, -16],
+              });
+
+              const popup = [
+                '<div class="min-w-[240px] max-w-[280px]">',
+                '<div class="flex flex-wrap gap-1 mb-1">',
+                '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold text-white" style="background:' + c.color + '">' + c.icon + ' ' + c.label + '</span>',
+                r.isReserved ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-amber-100">★ 12/19 20:00 예약확정</span>' : '',
+                r.isNear ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-nearEmerald">📍 ' + esc(r.nearTag) + '</span>' : '',
+                '</div>',
+                '<h3 class="font-extrabold text-sm text-navy">' + esc(r.name) + '</h3>',
+                '<p class="text-[11px] font-bold text-amber-700 mt-0.5">⭐ ' + esc(r.rating) + '</p>',
+                '<p class="text-[11px] mt-1 ' + (r.warn ? 'text-warnRose font-bold' : 'text-slate-500') + '">' + (r.warn ? '⚠️ ' : '🕒 ') + esc(r.closed) + '</p>',
+                '<p class="text-xs text-slate-700 bg-slate-50 p-2 rounded-lg mt-1.5 border border-slate-100">' + esc(r.memo) + '</p>',
+                '<div class="grid grid-cols-2 gap-1.5 mt-2 text-[11px]">',
+                '<div class="bg-sky-50 px-2 py-1 rounded-lg">1박 W14: <strong>' + d1 + '</strong></div>',
+                '<div class="bg-emerald-50 px-2 py-1 rounded-lg">3~4박 Hal: <strong>' + d3 + '</strong></div>',
+                '</div>',
+                '<div class="flex gap-1.5 mt-2.5">',
+                '<button type="button" data-action="add-food" data-id="' + r.id + '" class="flex-1 py-1.5 rounded-lg bg-ice text-white text-xs font-bold cursor-pointer">+ 일정에 담기</button>',
+                '<a href="' + gmapUrl(r.name, r.coords) + '" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2.5 rounded-lg bg-slate-100 text-navy text-xs font-bold">구글지도 ↗</a>',
+                '</div>',
+                '</div>',
+              ].join('');
+
+              foodMarkers[r.id] = L.marker(r.coords, {
+                icon,
+                zIndexOffset: r.isReserved ? 900 : r.isNear ? 400 : 100,
+              }).bindPopup(popup);
+            });
+
+            refreshMapMarkers();
+            fitMapView('downtown');
+            const ov = document.getElementById('map-overlay');
+            if (ov) ov.classList.add('hidden');
+            setTimeout(() => { if (map) map.invalidateSize(); }, 200);
+            window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
+          } catch (e) {
+            const ov = document.getElementById('map-overlay-text');
+            if (ov) ov.textContent = '지도 초기화 중 오류가 발생했습니다.';
+          }
+        });
+      }
+
+      function switchTile(name) {
+        if (!map || !tileLayers[name]) return;
+        Object.keys(tileLayers).forEach((k) => { if (map.hasLayer(tileLayers[k])) map.removeLayer(tileLayers[k]); });
+        tileLayers[name].addTo(map);
+        activeTile = name;
+        const bv = document.getElementById('btn-tile-voyager');
+        const bo = document.getElementById('btn-tile-osm');
+        if (bv && bo) {
+          bv.className = name === 'voyager' ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-navy text-white cursor-pointer' : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-slate-100 cursor-pointer';
+          bo.className = name === 'osm' ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-navy text-white cursor-pointer' : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-slate-100 cursor-pointer';
+        }
+      }
+
+      function refreshMapMarkers() {
+        if (!map || !foodLayer) return;
+        foodLayer.clearLayers();
+        RESTAURANTS.forEach((r) => {
+          const show =
+            mapFilter === 'all' ? true :
+            mapFilter === 'reserved' ? Boolean(r.isReserved) :
+            mapFilter === 'near' ? Boolean(r.isNear) :
+            r.cat === mapFilter;
+          if (show && foodMarkers[r.id]) foodMarkers[r.id].addTo(foodLayer);
+        });
+      }
+
+      function fitMapView(mode) {
+        if (!map || !window.L) return;
+        let pts = [];
+        if (mode === 'downtown') {
+          pts = [STAYS[0].coords, STAYS[2].coords, ...RESTAURANTS.filter((r) => r.downtown).map((r) => r.coords)];
+        } else if (mode === 'nearby750') {
+          mapFilter = 'near';
+          refreshMapMarkers();
+          renderMapChips();
+          pts = [STAYS[0].coords, STAYS[2].coords, ...RESTAURANTS.filter((r) => r.isNear).map((r) => r.coords)];
+        } else if (mode === 'stays') {
+          pts = STAYS.map((s) => s.coords);
+        } else {
+          pts = [...STAYS.map((s) => s.coords), ...RESTAURANTS.map((r) => r.coords)];
+        }
+        if (pts.length) map.fitBounds(window.L.latLngBounds(pts), { padding: [40, 40], maxZoom: mode === 'nearby750' ? 15 : 14 });
+      }
+
+      // =========================================================
+      // 7. RENDERING
+      // =========================================================
+      function renderAuthors() {
+        const pills = document.getElementById('author-pills');
+        const badges = document.getElementById('passenger-badges');
+        if (pills) {
+          pills.innerHTML = PASSENGERS.map((p) => {
+            const on = currentAuthor === p.name;
+            return '<button type="button" data-action="set-author" data-id="' + p.name + '" class="px-3 py-1 rounded-full text-xs font-bold transition cursor-pointer ' +
+              (on ? 'bg-amber-400 text-navy shadow-sm' : 'bg-white/10 text-sky-100 hover:bg-white/20') + '">' + p.name + '</button>';
+          }).join('');
+        }
+        if (badges) {
+          badges.innerHTML = PASSENGERS.map((p) => {
+            const on = currentAuthor === p.name;
+            return '<button type="button" data-action="set-author" data-id="' + p.name + '" class="px-2.5 py-1 rounded-full text-xs font-bold border transition cursor-pointer ' +
+              (on ? 'bg-navy text-amber-300 border-navy' : 'bg-sky-50 text-sky-900 border-sky-200 hover:bg-sky-100') + '">' + p.name + ' (' + p.eng + ')</button>';
+          }).join('');
+        }
+      }
+
+      function renderStayCards() {
+        const wrap = document.getElementById('stay-cards');
+        if (!wrap) return;
+        wrap.innerHTML = STAYS.map((s) => [
+          '<div data-action="focus-stay" data-id="' + s.id + '" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm hover:border-ice hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-2">',
+          '<div>',
+          '<div class="flex items-center justify-between gap-2 mb-1.5">',
+          '<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-navy text-amber-300">🏨 ' + s.num + ' · ' + esc(s.label) + '</span>',
+          '</div>',
+          '<h3 class="font-extrabold text-sm text-navy">' + esc(s.name) + '</h3>',
+          '<p class="text-xs text-slate-600 mt-1">🕒 ' + esc(s.io) + '</p>',
+          '<p class="text-[11px] text-slate-500 mt-0.5">📌 ' + esc(s.addr) + '</p>',
+          '<p class="text-[11px] text-ice font-semibold mt-1">' + esc(s.extra) + '</p>',
+          '</div>',
+          '<div class="pt-2 border-t border-slate-100 flex items-center justify-between text-xs">',
+          '<span class="font-bold text-ice">지도에서 보기 →</span>',
+          '<a href="' + gmapUrl(s.name, s.coords) + '" target="_blank" rel="noopener noreferrer" data-action="stop-prop" class="text-slate-400 hover:text-navy font-semibold">구글지도 ↗</a>',
+          '</div>',
+          '</div>',
+        ].join('')).join('');
+      }
+
+      function renderMapChips() {
+        const wrap = document.getElementById('map-filter-chips');
+        if (!wrap) return;
+        const items = [
+          { key: 'all', label: '전체 (' + RESTAURANTS.length + ')' },
+          { key: 'reserved', label: '⭐ 예약확정 (1)' },
+          { key: 'near', label: '📍 750m 숙소인근 (7)' },
+          ...Object.keys(CATS).map((k) => ({ key: k, label: CATS[k].icon + ' ' + CATS[k].label + ' (' + RESTAURANTS.filter((r) => r.cat === k).length + ')' })),
+        ];
+        wrap.innerHTML = items.map((it) => {
+          const on = mapFilter === it.key;
+          const cls = on
+            ? (it.key === 'reserved' ? 'bg-rose-600 text-amber-100 border-amber-300' : it.key === 'near' ? 'bg-nearEmerald text-white border-nearEmerald' : 'bg-navy text-white border-navy')
+            : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+          return '<button type="button" data-action="map-filter" data-id="' + it.key + '" class="px-2.5 py-1 rounded-full text-xs font-bold border transition cursor-pointer ' + cls + '">' + it.label + '</button>';
+        }).join('');
+      }
+
+      function renderTabs() {
+        const wrap = document.getElementById('main-tabs');
+        if (!wrap) return;
+        const tabs = [
+          { id: 'all', label: '📅 전체 일정' },
+          { id: 'day1', label: 'Day 1 (12/19)' },
+          { id: 'day2', label: 'Day 2 (12/20)' },
+          { id: 'day3', label: 'Day 3 (12/21)' },
+          { id: 'day4', label: 'Day 4 (12/22 비에이)' },
+          { id: 'day5', label: 'Day 5 (12/23)' },
+          { id: 'restaurants', label: '🍽️ 맛집 후보 (' + RESTAURANTS.length + ')' },
+        ];
+        wrap.innerHTML = tabs.map((t) => {
+          const on = activeTab === t.id;
+          let cls = on ? 'bg-navy text-white border-navy shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+          if (t.id === 'day4' && !on) cls = 'bg-violet-50 text-violet-800 border-violet-200 hover:bg-violet-100';
+          if (t.id === 'day4' && on) cls = 'bg-violet-600 text-white border-violet-600 shadow-sm';
+          if (t.id === 'restaurants' && !on) cls = 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100';
+          if (t.id === 'restaurants' && on) cls = 'bg-warmGold text-white border-warmGold shadow-sm';
+          return '<button type="button" data-action="set-tab" data-id="' + t.id + '" class="shrink-0 px-4 py-2 rounded-xl text-sm font-bold border transition cursor-pointer ' + cls + '">' + t.label + '</button>';
+        }).join('');
+      }
+
+      function badgeStyle(type, isFixed) {
+        if (!isFixed) return 'bg-amber-100 text-amber-800 border-amber-200';
+        if (type === '항공') return 'bg-sky-100 text-sky-800 border-sky-200';
+        if (type === '숙소') return 'bg-emerald-100 text-emerald-800 border-emerald-200';
+        if (type === '교통') return 'bg-cyan-100 text-cyan-800 border-cyan-200';
+        if (type === '예약') return 'bg-rose-100 text-rose-800 border-rose-300';
+        if (type === '투어') return 'bg-violet-100 text-violet-800 border-violet-200';
+        return 'bg-slate-100 text-slate-700 border-slate-200';
+      }
+
+      function renderTimeline() {
+        const list = document.getElementById('itinerary-list');
+        if (!list) return;
+        const tlSec = document.getElementById('timeline-section');
+        const fdSec = document.getElementById('restaurants-section');
+        if (tlSec && fdSec) {
+          if (activeTab === 'restaurants') { tlSec.classList.add('hidden'); fdSec.classList.remove('hidden'); }
+          else { tlSec.classList.remove('hidden'); fdSec.classList.remove('hidden'); }
+        }
+
+        list.innerHTML = DAYS.map((day) => {
+          const hide = activeTab !== 'all' && activeTab !== day.id;
+          const userEvs = (state.customEvents || []).filter((e) => e.day === day.id);
+          const merged = [
+            ...day.fixed.map((f, i) => ({ ...f, isFixed: true, ord: i })),
+            ...userEvs.map((u, i) => ({ ...u, isFixed: false, ord: 100 + i })),
+          ].sort((a, b) => (toMin(a.time) - toMin(b.time)) || (a.ord - b.ord));
+
+          const rows = merged.map((it) => {
+            if (it.isFixed) {
+              const memo = state.fixedNotes[it.fid] || '';
+              const subHtml = it.sub ? [
+                '<div class="mt-2">',
+                '<button type="button" data-action="toggle-biei" class="no-print px-2.5 py-1 rounded-lg bg-violet-100 hover:bg-violet-200 text-violet-900 text-xs font-bold cursor-pointer">',
+                bieiOpen ? '▲ 세부 시간표 접기' : '▼ 세부 시간표 펼치기 (9개 일정)',
+                '</button>',
+                '<div class="mt-2 bg-white rounded-xl border border-violet-200 p-3 space-y-1.5 ' + (bieiOpen ? '' : 'hidden') + '">',
+                it.sub.map((s) => '<div class="flex gap-3 text-xs"><span class="font-extrabold text-violet-700 tabular-nums w-11 shrink-0">' + s.time + '</span><span class="text-slate-700">' + esc(s.text) + '</span></div>').join(''),
+                '</div></div>',
+              ].join('') : '';
+
+              return [
+                '<li class="pl-5 relative">',
+                '<span class="absolute -left-[7px] top-2.5 w-3 h-3 rounded-full ' + (it.type === '예약' ? 'bg-rose-600' : it.type === '투어' ? 'bg-violet-600' : 'bg-navy') + ' ring-4 ring-white"></span>',
+                '<div class="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 rounded-xl p-2.5 -mx-2 ' + (it.type === '예약' ? 'bg-rose-50/50 border border-rose-200' : it.sub ? 'bg-violet-50/45 border border-violet-100' : 'hover:bg-slate-50') + '">',
+                '<div class="sm:w-24 shrink-0 text-xs sm:text-sm font-extrabold tabular-nums ' + (it.type === '예약' ? 'text-rose-700' : 'text-navy') + '">' + esc(it.range || it.time) + '</div>',
+                '<div class="flex-1 min-w-0">',
+                '<div class="flex flex-wrap items-center gap-1.5">',
+                '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ' + badgeStyle(it.type, true) + '">확정·' + esc(it.type) + '</span>',
+                '<h4 class="font-extrabold text-sm sm:text-base">' + esc(it.title) + '</h4>',
+                '</div>',
+                '<p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">' + esc(it.desc) + '</p>',
+                it.mapId ? '<div class="no-print mt-2"><button type="button" data-action="locate-food" data-id="' + it.mapId + '" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">📍 지도에서 보기</button></div>' : '',
+                subHtml,
+                memo ? '<div class="mt-2 inline-block px-2.5 py-1 rounded-lg bg-iceSoft text-xs text-navy"><strong>📝 메모:</strong> ' + esc(memo) + '</div>' : '',
+                '</div>',
+                '<button type="button" data-action="edit-fixed-note" data-id="' + it.fid + '" data-title="' + esc(it.title) + '" class="no-print shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold text-slate-500 hover:bg-slate-100 cursor-pointer">📝 메모</button>',
+                '</div></li>',
+              ].join('');
+            }
+
+            const link = safeUrl(it.link);
+            return [
+              '<li class="pl-5 relative">',
+              '<span class="absolute -left-[7px] top-2.5 w-3 h-3 rounded-full bg-amber-500 ring-4 ring-white"></span>',
+              '<div class="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 rounded-xl p-2.5 -mx-2 bg-amber-50/50 border border-amber-200/80">',
+              '<div class="sm:w-24 shrink-0 text-xs sm:text-sm font-extrabold tabular-nums text-amber-800">' + esc(it.time) + '</div>',
+              '<div class="flex-1 min-w-0">',
+              '<div class="flex flex-wrap items-center gap-1.5">',
+              '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold border bg-amber-100 text-amber-800 border-amber-200">' + esc(it.category) + '</span>',
+              '<h4 class="font-extrabold text-sm sm:text-base">' + esc(it.title) + '</h4>',
+              it.author ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-slate-600 border border-slate-200">by ' + esc(it.author) + '</span>' : '',
+              '</div>',
+              it.memo ? '<p class="text-xs sm:text-sm text-slate-600 mt-1">' + esc(it.memo) + '</p>' : '',
+              link ? '<a href="' + esc(link) + '" target="_blank" rel="noopener noreferrer" class="inline-block mt-1 text-xs font-bold text-ice hover:underline">🔗 링크 열기 ↗</a>' : '',
+              '</div>',
+              '<div class="no-print flex items-center gap-1.5 shrink-0">',
+              '<button type="button" data-action="edit-event" data-id="' + esc(it.id) + '" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-slate-200 text-slate-600 hover:text-ice cursor-pointer">수정</button>',
+              '<button type="button" data-action="del-event" data-id="' + esc(it.id) + '" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-white border border-rose-200 text-warnRose hover:bg-rose-50 cursor-pointer">삭제</button>',
+              '</div></div></li>',
+            ].join('');
+          }).join('');
+
+          return [
+            '<article class="day-card bg-white rounded-2xl border ' + (day.isTour ? 'border-violet-200' : 'border-slate-200') + ' shadow-sm overflow-hidden ' + (hide ? 'hidden' : '') + '">',
+            '<div class="px-5 py-3.5 border-b border-slate-100 ' + (day.isTour ? 'bg-violet-50/60' : 'bg-slate-50/80') + ' flex flex-col sm:flex-row sm:items-center justify-between gap-2">',
+            '<div class="flex flex-wrap items-center gap-2">',
+            '<span class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-white ' + (day.isTour ? 'bg-violet-600' : 'bg-navy') + '">' + day.tag + '</span>',
+            '<span class="text-base font-extrabold">' + day.date + '</span>',
+            '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ' + day.stayCls + '">🏨 ' + esc(day.stay) + '</span>',
+            '</div>',
+            '<div class="no-print flex flex-wrap items-center gap-2">',
+            day.tourUrl ? '<a href="' + day.tourUrl + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-navy text-sky-200 text-xs font-bold">마이리얼트립 ↗</a>' : '',
+            '<button type="button" data-action="add-event" data-id="' + day.id + '" class="px-3 py-1.5 rounded-xl bg-ice hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">+ 일정 추가</button>',
+            '</div></div>',
+            '<div class="p-5"><ol class="relative border-l-2 border-slate-200 ml-2 space-y-3.5">' + rows + '</ol></div>',
+            '</article>',
+          ].join('');
+        }).join('');
+      }
+
+      function renderFoodPills() {
+        const wrap = document.getElementById('food-cat-pills');
+        if (!wrap) return;
+        const pills = [
+          { key: 'all', label: '🍽️ 전체 (' + RESTAURANTS.length + ')' },
+          { key: 'reserved', label: '⭐ 예약확정 (1)' },
+          { key: 'near', label: '📍 750m 숙소인근 (7)' },
+          ...Object.keys(CATS).map((k) => ({ key: k, label: CATS[k].icon + ' ' + CATS[k].label + ' (' + RESTAURANTS.filter((r) => r.cat === k).length + ')' })),
+        ];
+        wrap.innerHTML = pills.map((p) => {
+          const on = activeFoodCat === p.key;
+          const cls = on
+            ? (p.key === 'reserved' ? 'bg-rose-600 text-amber-100 border-amber-300' : p.key === 'near' ? 'bg-nearEmerald text-white border-nearEmerald' : 'bg-navy text-white border-navy')
+            : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
+          return '<button type="button" data-action="food-cat" data-id="' + p.key + '" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ' + cls + '">' + p.label + '</button>';
+        }).join('');
+      }
+
+      function renderFoodGrid() {
+        const grid = document.getElementById('food-grid');
+        const favBadge = document.getElementById('fav-count');
+        if (!grid) return;
+        const marks = state.foodMarks || {};
+        const favTotal = Object.values(marks).filter((m) => m && m.fav).length;
+        if (favBadge) favBadge.textContent = String(favTotal);
+
+        const q = foodQuery.trim().toLowerCase();
+        const filtered = RESTAURANTS.filter((r) => {
+          if (activeFoodCat === 'reserved' && !r.isReserved) return false;
+          if (activeFoodCat === 'near' && !r.isNear) return false;
+          if (activeFoodCat !== 'all' && activeFoodCat !== 'reserved' && activeFoodCat !== 'near' && r.cat !== activeFoodCat) return false;
+          if (favOnly && !(marks[r.id] && marks[r.id].fav)) return false;
+          if (q && !(r.name + ' ' + r.memo + ' ' + CATS[r.cat].label + ' ' + r.closed).toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          grid.innerHTML = '<div class="col-span-full text-center py-8 text-sm text-slate-400 border border-dashed border-slate-200 rounded-xl">조건에 맞는 식당이 없습니다.</div>';
+          return;
+        }
+
+        grid.innerHTML = filtered.map((r) => {
+          const c = CATS[r.cat];
+          const m = marks[r.id] || { fav: false, visited: false };
+          const d1 = fmtDist(haversineM(STAYS[0].coords, r.coords));
+          const d3 = fmtDist(haversineM(STAYS[2].coords, r.coords));
+          const tone = r.isReserved ? 'border-rose-300 bg-rose-50/30 ring-1 ring-rose-200' : m.visited ? 'border-emerald-300 bg-emerald-50/20' : r.isNear ? 'border-emerald-200 bg-white ring-1 ring-emerald-100' : 'border-slate-200 bg-white';
+
+          return [
+            '<div class="rounded-xl border ' + tone + ' p-4 shadow-sm flex flex-col justify-between gap-3">',
+            '<div>',
+            '<div class="flex flex-wrap items-center gap-1.5 mb-1.5">',
+            '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ' + c.badge + '">' + c.icon + ' ' + c.label + '</span>',
+            r.isReserved ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-amber-100">★ 12/19 20:00 예약확정</span>' : '',
+            r.isNear ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-nearEmerald">📍 ' + esc(r.nearTag) + '</span>' : '',
+            '</div>',
+            '<h3 class="font-extrabold text-sm text-navy">' + esc(r.name) + '</h3>',
+            '<p class="text-[11px] font-bold text-amber-700 mt-0.5">⭐ ' + esc(r.rating) + '</p>',
+            '<p class="text-[11px] mt-1 ' + (r.warn ? 'text-warnRose font-bold' : 'text-slate-500') + '">' + (r.warn ? '⚠️ ' : '🕒 ') + esc(r.closed) + '</p>',
+            '<p class="text-xs text-slate-600 mt-1.5 leading-relaxed">' + esc(r.memo) + '</p>',
+            '<div class="grid grid-cols-2 gap-1.5 mt-2 text-[11px]">',
+            '<div class="bg-sky-50/80 px-2 py-1 rounded-lg">1박 W14: <strong>' + d1 + '</strong></div>',
+            '<div class="bg-emerald-50/80 px-2 py-1 rounded-lg">3~4박 Hal: <strong>' + d3 + '</strong></div>',
+            '</div></div>',
+            '<div class="no-print pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-1.5">',
+            '<button type="button" data-action="locate-food" data-id="' + r.id + '" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy text-xs font-bold cursor-pointer">📍 지도</button>',
+            '<button type="button" data-action="toggle-fav" data-id="' + r.id + '" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ' + (m.fav ? 'bg-amber-400 text-navy border-amber-400' : 'bg-white text-slate-600 border-slate-200') + '">⭐ 찜</button>',
+            '<button type="button" data-action="toggle-visit" data-id="' + r.id + '" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ' + (m.visited ? 'bg-nearEmerald text-white border-nearEmerald' : 'bg-white text-slate-600 border-slate-200') + '">✅ 방문</button>',
+            '<button type="button" data-action="add-food" data-id="' + r.id + '" class="ml-auto px-2.5 py-1.5 rounded-lg bg-ice hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">+ 담기</button>',
+            '</div></div>',
+          ].join('');
+        }).join('');
+      }
+
+      function renderChecklist() {
+        const ul = document.getElementById('chk-list');
+        const prog = document.getElementById('chk-progress');
+        if (!ul) return;
+        const items = state.checklist || [];
+        const done = items.filter((i) => i.done).length;
+        if (prog) prog.textContent = done + ' / ' + items.length + ' 완료';
+        ul.innerHTML = items.map((it) => [
+          '<li class="flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border ' + (it.done ? 'bg-iceSoft/45 border-sky-200' : 'bg-slate-50 border-slate-200') + '">',
+          '<label class="flex items-center gap-3 flex-1 cursor-pointer min-w-0">',
+          '<input type="checkbox" data-action="toggle-chk" data-id="' + esc(it.id) + '" ' + (it.done ? 'checked' : '') + ' class="w-4 h-4 rounded text-ice cursor-pointer shrink-0" />',
+          '<span class="text-xs sm:text-sm break-words ' + (it.done ? 'line-through text-slate-400' : 'font-medium') + '">' + esc(it.text) + '</span>',
+          '</label>',
+          '<button type="button" data-action="del-chk" data-id="' + esc(it.id) + '" class="no-print text-xs font-bold text-slate-400 hover:text-warnRose px-2 py-1 cursor-pointer">삭제</button>',
+          '</li>',
+        ].join('')).join('');
+      }
+
+      function renderDynamic() {
+        renderTimeline();
+        renderFoodGrid();
+        renderChecklist();
+      }
+
+      // =========================================================
+      // 8. MODALS & EVENT DELEGATION (Zero Inline Onclick)
+      // =========================================================
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.remove('hidden');
+      }
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      }
+
+      function openEventForm(dayId, existing, prefill) {
+        document.getElementById('event-modal-title').textContent = existing ? '✏️ 일정 수정' : '➕ 새 일정 추가';
+        document.getElementById('ev-id').value = existing ? existing.id : '';
+        document.getElementById('ev-day').value = existing ? existing.day : (dayId || 'day1');
+        document.getElementById('ev-time').value = existing ? existing.time : '18:30';
+        document.getElementById('ev-cat').value = existing ? existing.category : (prefill ? prefill.category : '식사');
+        document.getElementById('ev-author').value = existing ? existing.author : currentAuthor;
+        document.getElementById('ev-title').value = existing ? existing.title : (prefill ? prefill.title : '');
+        document.getElementById('ev-memo').value = existing ? existing.memo : (prefill ? prefill.memo : '');
+        document.getElementById('ev-link').value = existing ? existing.link : (prefill ? prefill.link : '');
+        openModal('event-modal');
+      }
+
+      document.addEventListener('click', function (e) {
+        const btn = e.target.closest('[data-action]');
+        if (!btn) return;
+        const act = btn.getAttribute('data-action');
+        const id = btn.getAttribute('data-id');
+        const target = btn.getAttribute('data-target');
+
+        if (act === 'stop-prop') { e.stopPropagation(); return; }
+        if (act === 'print-page') { window.print(); return; }
+        if (act === 'request-ai-edit') {
+          const repo = getGithubRepo();
+          if (!repo) {
+            toast('GitHub Pages에 배포되면 자동으로 수정 요청 페이지가 열립니다.', 'err');
+            return;
+          }
+          window.open('https://github.com/' + repo + '/issues/new?template=edit-request.yml&labels=ai-edit', '_blank', 'noopener,noreferrer');
+          return;
+        }
+        if (act === 'open-modal') {
+          if (target === 'sheet-modal') document.getElementById('script-url-input').value = getScriptUrl();
+          if (target === 'backup-modal') {
+            document.getElementById('reset-step1').classList.remove('hidden');
+            document.getElementById('reset-step2').classList.add('hidden');
+          }
+          openModal(target);
+          return;
+        }
+        if (act === 'close-modal') { closeModal(target); return; }
+        if (act === 'sync-now') { pullServer(false); return; }
+
+        if (act === 'set-author') {
+          currentAuthor = id;
+          safeStorage.set(KEY_AUTHOR, id);
+          renderAuthors();
+          toast('작성자가 "' + id + '"(으)로 변경되었습니다.');
+          return;
+        }
+
+        if (act === 'map-view') {
+          fitMapView(id);
+          return;
+        }
+        if (act === 'toggle-circles') {
+          showCircles = !showCircles;
+          if (map && circleLayer) {
+            if (showCircles) circleLayer.addTo(map); else map.removeLayer(circleLayer);
+          }
+          btn.textContent = showCircles ? '⭕ 750m 원 ON' : '⭕ 750m 원 OFF';
+          btn.className = showCircles ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-nearEmerald text-white cursor-pointer' : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 cursor-pointer';
+          return;
+        }
+        if (act === 'switch-tile') { switchTile(id); return; }
+        if (act === 'map-filter') {
+          mapFilter = id;
+          refreshMapMarkers();
+          renderMapChips();
+          return;
+        }
+        if (act === 'focus-stay') {
+          const s = STAYS.find((x) => x.id === id);
+          if (s && map) {
+            document.getElementById('map-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            map.flyTo(s.coords, s.zoom, { duration: 0.7 });
+            setTimeout(() => { if (stayMarkers[s.id]) stayMarkers[s.id].openPopup(); }, 400);
+          }
+          return;
+        }
+        if (act === 'locate-food') {
+          const r = RESTAURANTS.find((x) => x.id === id);
+          if (r && map) {
+            mapFilter = 'all';
+            refreshMapMarkers();
+            renderMapChips();
+            document.getElementById('map-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            map.flyTo(r.coords, 16, { duration: 0.7 });
+            setTimeout(() => { if (foodMarkers[r.id]) foodMarkers[r.id].openPopup(); }, 400);
+          }
+          return;
+        }
+        if (act === 'set-tab') {
+          activeTab = id;
+          renderTabs();
+          renderTimeline();
+          if (map) setTimeout(() => map.invalidateSize(), 150);
+          return;
+        }
+        if (act === 'toggle-biei') {
+          bieiOpen = !bieiOpen;
+          renderTimeline();
+          return;
+        }
+        if (act === 'add-event') { openEventForm(id, null, null); return; }
+        if (act === 'edit-event') {
+          const ev = state.customEvents.find((x) => x.id === id);
+          if (ev) openEventForm(ev.day, ev, null);
+          return;
+        }
+        if (act === 'del-event') {
+          mutate({ action: 'delete', id }, () => { state.customEvents = state.customEvents.filter((x) => x.id !== id); });
+          toast('일정이 삭제되었습니다.');
+          return;
+        }
+        if (act === 'edit-fixed-note') {
+          document.getElementById('fn-id').value = id;
+          document.getElementById('fn-title').textContent = btn.getAttribute('data-title') || '';
+          document.getElementById('fn-input').value = state.fixedNotes[id] || '';
+          openModal('fixed-note-modal');
+          return;
+        }
+        if (act === 'food-cat') {
+          activeFoodCat = id;
+          renderFoodPills();
+          renderFoodGrid();
+          return;
+        }
+        if (act === 'toggle-fav-only') {
+          favOnly = !favOnly;
+          btn.className = favOnly ? 'px-3 py-2 rounded-xl text-xs font-bold bg-warmGold text-white border border-warmGold cursor-pointer' : 'px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer';
+          renderFoodGrid();
+          return;
+        }
+        if (act === 'toggle-fav' || act === 'toggle-visit') {
+          const cur = state.foodMarks[id] || { fav: false, visited: false };
+          const next = act === 'toggle-fav' ? { ...cur, fav: !cur.fav } : { ...cur, visited: !cur.visited };
+          mutate({ action: 'foodFlag', foodId: id, fav: next.fav, visited: next.visited }, () => {
+            if (!next.fav && !next.visited) delete state.foodMarks[id]; else state.foodMarks[id] = next;
+          });
+          return;
+        }
+        if (act === 'add-food') {
+          const r = RESTAURANTS.find((x) => x.id === id);
+          if (r) {
+            openEventForm(activeTab.startsWith('day') ? activeTab : 'day1', null, {
+              category: '식사',
+              title: r.name,
+              memo: r.memo,
+              link: gmapUrl(r.name, r.coords),
+            });
+          }
+          return;
+        }
+        if (act === 'del-chk') {
+          const next = state.checklist.filter((x) => x.id !== id);
+          mutate({ action: 'checklist', checklist: next }, () => { state.checklist = next; });
+          return;
+        }
+        if (act === 'copy-gas') { copyText(GAS_CODE, 'Code.gs가 복사되었습니다.'); return; }
+        if (act === 'test-sheet') {
+          const u = document.getElementById('script-url-input').value.trim();
+          if (!safeUrl(u)) return toast('올바른 https:// URL을 입력하세요.', 'err');
+          fetch(u + '?t=' + Date.now(), { redirect: 'follow' }).then((r) => r.json()).then((d) => {
+            if (d && d.ok) toast('연결 성공!', 'ok'); else toast('응답 형식 오류', 'err');
+          }).catch(() => toast('연결 실패: 배포 권한을 확인하세요.', 'err'));
+          return;
+        }
+        if (act === 'save-sheet') {
+          const u = document.getElementById('script-url-input').value.trim();
+          if (!safeUrl(u)) return toast('올바른 https:// URL을 입력하세요.', 'err');
+          safeStorage.set(KEY_URL, u);
+          closeModal('sheet-modal');
+          pullServer(false);
+          return;
+        }
+        if (act === 'disconnect-sheet') {
+          safeStorage.del(KEY_URL);
+          setSyncUI('local');
+          closeModal('sheet-modal');
+          toast('로컬 저장 모드로 전환되었습니다.');
+          return;
+        }
+        if (act === 'download-json') {
+          const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url; a.download = 'sapporo_2026_backup.json';
+          document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+          toast('JSON 파일이 다운로드되었습니다.', 'ok');
+          return;
+        }
+        if (act === 'copy-json') { copyText(JSON.stringify(state, null, 2), 'JSON 텍스트가 복사되었습니다.'); return; }
+        if (act === 'apply-import') {
+          applyImportText(document.getElementById('import-text').value.trim());
+          return;
+        }
+        if (act === 'reset-ask') {
+          document.getElementById('reset-step1').classList.add('hidden');
+          document.getElementById('reset-step2').classList.remove('hidden');
+          return;
+        }
+        if (act === 'reset-cancel') {
+          document.getElementById('reset-step2').classList.add('hidden');
+          document.getElementById('reset-step1').classList.remove('hidden');
+          return;
+        }
+        if (act === 'reset-confirm') {
+          const fresh = defaultState();
+          mutate({ action: 'sync', state: fresh }, () => { state = fresh; });
+          closeModal('backup-modal');
+          toast('확정 일정만 남기고 초기화되었습니다.');
+        }
+      });
+
+      document.addEventListener('change', function (e) {
+        const el = e.target;
+        if (el.getAttribute('data-action') === 'toggle-chk') {
+          const id = el.getAttribute('data-id');
+          const next = state.checklist.map((x) => (x.id === id ? { ...x, done: el.checked } : x));
+          mutate({ action: 'checklist', checklist: next }, () => { state.checklist = next; });
+        }
+      });
+
+      function applyImportText(raw) {
+        if (!raw) return toast('JSON 텍스트를 입력하세요.', 'err');
+        try {
+          const p = JSON.parse(raw);
+          const next = {
+            customEvents: Array.isArray(p.customEvents) ? p.customEvents : [],
+            fixedNotes: p.fixedNotes || {},
+            foodMarks: p.foodMarks || {},
+            checklist: Array.isArray(p.checklist) ? p.checklist : DEFAULT_CHECKLIST.map((x) => ({ ...x })),
+            updatedAt: new Date().toISOString(),
+          };
+          mutate({ action: 'sync', state: next }, () => { state = next; });
+          document.getElementById('import-text').value = '';
+          closeModal('backup-modal');
+          toast('일정이 복원되었습니다.', 'ok');
+        } catch (e) { toast('올바른 JSON 형식이 아닙니다.', 'err'); }
+      }
+
+      // Forms & Inputs
+      document.getElementById('event-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const eid = document.getElementById('ev-id').value.trim();
+        const link = document.getElementById('ev-link').value.trim();
+        if (link && !safeUrl(link)) return toast('링크는 http:// 또는 https://로 시작해야 합니다.', 'err');
+        const ev = {
+          id: eid || ('ev_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6)),
+          day: document.getElementById('ev-day').value,
+          time: document.getElementById('ev-time').value,
+          category: document.getElementById('ev-cat').value,
+          author: document.getElementById('ev-author').value,
+          title: document.getElementById('ev-title').value.trim(),
+          memo: document.getElementById('ev-memo').value.trim(),
+          link,
+        };
+        if (!ev.title) return;
+        mutate({ action: eid ? 'update' : 'add', event: ev }, () => {
+          if (eid) {
+            const idx = state.customEvents.findIndex((x) => x.id === eid);
+            if (idx >= 0) state.customEvents[idx] = ev;
+          } else {
+            state.customEvents.push(ev);
+          }
+        });
+        closeModal('event-modal');
+        toast(eid ? '일정이 수정되었습니다.' : '일정이 추가되었습니다.', 'ok');
+      });
+
+      document.getElementById('fixed-note-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const fid = document.getElementById('fn-id').value;
+        const note = document.getElementById('fn-input').value.trim();
+        mutate({ action: 'memo', fixedId: fid, note }, () => {
+          if (note) state.fixedNotes[fid] = note; else delete state.fixedNotes[fid];
+        });
+        closeModal('fixed-note-modal');
+        toast('메모가 저장되었습니다.', 'ok');
+      });
+
+      document.getElementById('chk-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const inp = document.getElementById('chk-input');
+        const text = inp.value.trim();
+        if (!text) return;
+        const next = [...state.checklist, { id: 'c_' + Date.now(), text, done: false }];
+        mutate({ action: 'checklist', checklist: next }, () => { state.checklist = next; });
+        inp.value = '';
+        toast('체크리스트에 추가되었습니다.', 'ok');
+      });
+
+      document.getElementById('food-search').addEventListener('input', function (e) {
+        foodQuery = e.target.value;
+        renderFoodGrid();
+      });
+
+      document.getElementById('import-file').addEventListener('change', function (e) {
+        const f = e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => applyImportText(ev.target.result);
+        reader.readAsText(f);
+        e.target.value = '';
+      });
+
+      // =========================================================
+      // 9. BOOT
+      // =========================================================
+      document.addEventListener('DOMContentLoaded', function () {
+        document.getElementById('gas-code-view').textContent = GAS_CODE;
+        renderAuthors();
+        renderStayCards();
+        renderMapChips();
+        renderTabs();
+        renderFoodPills();
+        renderDynamic();
+        initMap();
+
+        if (getScriptUrl()) pullServer(true); else setSyncUI('local');
+
+        setInterval(function () {
+          const anyModal = ['event-modal', 'fixed-note-modal', 'sheet-modal', 'backup-modal'].some((id) => !document.getElementById(id).classList.contains('hidden'));
+          if (document.visibilityState === 'visible' && !anyModal && getScriptUrl()) pullServer(true);
+        }, 15000);
+      });
+    })();
+  </script>
+</body>
+</html>
