@@ -156,19 +156,13 @@ jobs:
           SUMMARY: ${{ steps.parse.outputs.summary }}
         run: |
           if [ "$STATUS" = "cannot_fulfill" ]; then
-            gh issue comment "$ISSUE_NUMBER" --body "🤔 **수정 요청을 바로 반영하기 어렵습니다.**
-
-사유: ${REASON}
-
-구체적인 내용을 댓글로 \`/ai ...\` 형태로 남겨주시면 다시 시도할게요!"
+            BODY=$(printf '🤔 **수정 요청을 바로 반영하기 어렵습니다.**\n\n사유: %s\n\n구체적인 내용을 댓글로 `/ai ...` 형태로 남겨주시면 다시 시도할게요!' "$REASON")
+            gh issue comment "$ISSUE_NUMBER" -R "$GITHUB_REPOSITORY" --body "$BODY"
           elif [ "$STATUS" = "no_changes" ]; then
-            gh issue comment "$ISSUE_NUMBER" --body "ℹ️ **변경할 내용이 없습니다.** (${SUMMARY})"
+            gh issue comment "$ISSUE_NUMBER" -R "$GITHUB_REPOSITORY" --body "ℹ️ **변경할 내용이 없습니다.** (${SUMMARY})"
           else
-            gh issue comment "$ISSUE_NUMBER" --body "❌ **AI 수정 적용 중 오류가 발생했습니다.**
-
-사유: ${REASON}
-
-요청을 조금 더 구체적으로 적어서 댓글로 \`/ai ...\` 형태로 다시 시도해 주세요."
+            BODY=$(printf '❌ **AI 수정 적용 중 오류가 발생했습니다.**\n\n사유: %s\n\n요청을 조금 더 구체적으로 적어서 댓글로 `/ai ...` 형태로 다시 시도해 주세요.' "$REASON")
+            gh issue comment "$ISSUE_NUMBER" -R "$GITHUB_REPOSITORY" --body "$BODY"
             exit 1
           fi
 
@@ -199,27 +193,18 @@ jobs:
             git add index.html
             git commit -m "AI edit (#${ISSUE_NUMBER}): ${SUMMARY}"
             git push origin "$BRANCH"
+            PR_BODY=$(printf 'Closes #%s\n\n- **수정 요약**: %s\n- **적용 패치 수**: %s개\n- **사용 모델**: `%s`\n\n변경된 내용을 확인한 뒤 **Merge pull request**를 누르면 사이트에 자동 배포됩니다.' "$ISSUE_NUMBER" "$SUMMARY" "$EDITS_COUNT" "$MODEL")
             PR_URL=$(gh pr create \
               --base main \
               --head "$BRANCH" \
               --title "🤖 AI 수정 (#${ISSUE_NUMBER}): ${SUMMARY}" \
-              --body "Closes #${ISSUE_NUMBER}
-
-- **수정 요약**: ${SUMMARY}
-- **적용 패치 수**: ${EDITS_COUNT}개
-- **사용 모델**: \`${MODEL}\`
-
-변경된 내용을 확인한 뒤 **Merge pull request**를 누르면 사이트에 자동 배포됩니다.")
+              --body "$PR_BODY")
 
             gh label create "ai-pr" -R "$GITHUB_REPOSITORY" --color "5319E7" --description "AI 수정 PR 생성됨" 2>/dev/null || true
             gh issue edit "$ISSUE_NUMBER" -R "$GITHUB_REPOSITORY" --remove-label "ai-edit" --add-label "ai-pr" 2>/dev/null || true
 
-            gh issue comment "$ISSUE_NUMBER" -R "$GITHUB_REPOSITORY" --body "📝 **수정 PR을 생성했습니다!**
-
-- **수정 요약**: ${SUMMARY}
-- **PR 확인 및 승인**: ${PR_URL}
-
-PR을 머지하면 GitHub Pages에 자동 배포됩니다."
+            COMMENT_BODY=$(printf '📝 **수정 PR을 생성했습니다!**\n\n- **수정 요약**: %s\n- **PR 확인 및 승인**: %s\n\nPR을 머지하면 GitHub Pages에 자동 배포됩니다.' "$SUMMARY" "$PR_URL")
+            gh issue comment "$ISSUE_NUMBER" -R "$GITHUB_REPOSITORY" --body "$COMMENT_BODY"
             echo "should_deploy=false" >> "$GITHUB_OUTPUT"
           else
             git add index.html
@@ -285,13 +270,8 @@ PR을 머지하면 GitHub Pages에 자동 배포됩니다."
         run: |
           COMMIT_MSG=$(git log -1 --pretty=%s "$COMMIT_SHA")
           SHORT_SHA=${COMMIT_SHA:0:7}
-          gh issue comment "$ISSUE_NUMBER" --body "✅ **수정 및 사이트 배포가 완료되었습니다!**
-
-- **반영 내용**: ${COMMIT_MSG}
-- **변경 내역(Diff)**: https://github.com/${REPO}/commit/${COMMIT_SHA} (\`${SHORT_SHA}\`)
-- **업데이트된 사이트**: ${PAGE_URL}
-
-> 추가로 고치고 싶은 점이 있으면 이 이슈에 \`/ai ...\`로 댓글을 남겨주세요! (새로고침 시 캐시 때문에 바로 안 보이면 잠시 후 다시 새로고침해 주세요.)"
+          DONE_BODY=$(printf '✅ **수정 및 사이트 배포가 완료되었습니다!**\n\n- **반영 내용**: %s\n- **변경 내역(Diff)**: https://github.com/%s/commit/%s (`%s`)\n- **업데이트된 사이트**: %s\n\n> 추가로 고치고 싶은 점이 있으면 이 이슈에 `/ai ...`로 댓글을 남겨주세요! (새로고침 시 캐시 때문에 바로 안 보이면 잠시 후 다시 새로고침해 주세요.)' "$COMMIT_MSG" "$REPO" "$COMMIT_SHA" "$SHORT_SHA" "$PAGE_URL")
+          gh issue comment "$ISSUE_NUMBER" -R "$REPO" --body "$DONE_BODY"
 
           gh api "repos/$REPO/issues/$ISSUE_NUMBER/reactions" -f content="hooray" > /dev/null || true
-          gh issue close "$ISSUE_NUMBER" || true
+          gh issue close "$ISSUE_NUMBER" -R "$REPO" || true
