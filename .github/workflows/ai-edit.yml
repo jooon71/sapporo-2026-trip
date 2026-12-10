@@ -14,7 +14,7 @@ jobs:
   ai-edit:
     if: >-
       !endsWith(github.actor, '[bot]') && (
-        (github.event_name == 'issues' && github.event.action == 'opened' && contains(github.event.issue.labels.*.name, 'ai-edit')) ||
+        (github.event_name == 'issues' && github.event.action == 'opened') ||
         (github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'ai-edit') ||
         (github.event_name == 'issue_comment' && github.event.issue.pull_request == null && startsWith(github.event.comment.body, '/ai'))
       )
@@ -36,6 +36,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
+          EVENT_ACTION: ${{ github.event.action }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           ACTOR: ${{ github.actor }}
           AUTHOR_ASSOC: ${{ github.event_name == 'issue_comment' && github.event.comment.author_association || github.event.issue.author_association }}
@@ -44,11 +45,19 @@ jobs:
           # Prevent duplicate processing when both 'opened' and 'labeled' fire on issue creation
           if [ "$EVENT_NAME" = "issues" ]; then
             STATE=$(gh issue view "$ISSUE_NUMBER" -R "$GITHUB_REPOSITORY" --json state -q '.state')
-            HAS_LABEL=$(gh issue view "$ISSUE_NUMBER" -R "$GITHUB_REPOSITORY" --json labels -q '[.labels[].name] | index("ai-edit") != null')
-            if [ "$STATE" != "OPEN" ] || [ "$HAS_LABEL" != "true" ]; then
-              echo "Issue is already processed or missing ai-edit label. Skipping."
+            HAS_DONE=$(gh issue view "$ISSUE_NUMBER" -R "$GITHUB_REPOSITORY" --json labels -q '[.labels[].name] | (index("ai-done") != null) or (index("ai-pr") != null)')
+            if [ "$STATE" != "OPEN" ] || [ "$HAS_DONE" = "true" ]; then
+              echo "Issue is already processed or closed. Skipping."
               echo "proceed=false" >> "$GITHUB_OUTPUT"
               exit 0
+            fi
+            if [ "$EVENT_ACTION" = "labeled" ]; then
+              HAS_LABEL=$(gh issue view "$ISSUE_NUMBER" -R "$GITHUB_REPOSITORY" --json labels -q '[.labels[].name] | index("ai-edit") != null')
+              if [ "$HAS_LABEL" != "true" ]; then
+                echo "Missing ai-edit label. Skipping."
+                echo "proceed=false" >> "$GITHUB_OUTPUT"
+                exit 0
+              fi
             fi
           fi
 

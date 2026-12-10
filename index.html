@@ -637,6 +637,7 @@
           id: 'day3', tag: 'Day 3', date: '12/21 (월)', stay: '3~4박 · 삿포로의 숙소 (호스트 Hal)', stayCls: 'bg-sky-50 text-sky-900 border-sky-200',
           fixed: [
             { fid: 'd3_bus', time: '10:30', range: '10:30~11:45', type: '교통', title: '🚌 쇼게쓰 그랜드 호텔 샌딩버스', desc: '10:30 호텔 출발 → 11:45 삿포로역 북쪽 출구 도착 (11:00 전 체크아웃 완료)' },
+            { fid: 'd3_otaru', time: '11:50', range: '11:50~12:30', type: '후보', isCandidate: true, title: '🚆 [후보] 삿포로역 → 오타루역 이동 (JR 쾌속 에어포트)', desc: '가장 빠른 교통편: JR 쾌속 에어포트(快速エアポート) 약 32~34분 · 편도 800엔 (Suica/PASMO 바로 탑승, 지정석 u-Seat +800~1,000엔) · 11:45 샌딩버스 도착 후 삿포로역 코인라커에 짐 보관 뒤 탑승 추천 · 오타루역 바로 옆 삼각시장 점심 동선 최적 (요청: 준기)', mapId: 'r10' },
             { fid: 'd3_in', time: '15:00', range: '15:00', type: '숙소', title: '3~4박 숙소 (호스트 Hal) 체크인', desc: '미나미 9조 니시 15초메 3-27' },
           ],
         },
@@ -1148,6 +1149,7 @@
         if (type === '교통') return 'bg-cyan-100 text-cyan-800 border-cyan-200';
         if (type === '예약') return 'bg-rose-100 text-rose-800 border-rose-300';
         if (type === '투어') return 'bg-violet-100 text-violet-800 border-violet-200';
+        if (type === '후보') return 'bg-amber-100 text-amber-800 border-amber-300';
         return 'bg-slate-100 text-slate-700 border-slate-200';
       }
 
@@ -1184,16 +1186,16 @@
 
               return [
                 '<li class="pl-5 relative">',
-                '<span class="absolute -left-[7px] top-2.5 w-3 h-3 rounded-full ' + (it.type === '예약' ? 'bg-rose-600' : it.type === '투어' ? 'bg-violet-600' : 'bg-navy') + ' ring-4 ring-white"></span>',
-                '<div class="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 rounded-xl p-2.5 -mx-2 ' + (it.type === '예약' ? 'bg-rose-50/50 border border-rose-200' : it.sub ? 'bg-violet-50/45 border border-violet-100' : 'hover:bg-slate-50') + '">',
-                '<div class="sm:w-24 shrink-0 text-xs sm:text-sm font-extrabold tabular-nums ' + (it.type === '예약' ? 'text-rose-700' : 'text-navy') + '">' + esc(it.range || it.time) + '</div>',
+                '<span class="absolute -left-[7px] top-2.5 w-3 h-3 rounded-full ' + (it.type === '예약' ? 'bg-rose-600' : it.type === '투어' ? 'bg-violet-600' : it.isCandidate ? 'bg-amber-500' : 'bg-navy') + ' ring-4 ring-white"></span>',
+                '<div class="flex flex-col sm:flex-row sm:items-start gap-1.5 sm:gap-4 rounded-xl p-2.5 -mx-2 ' + (it.type === '예약' ? 'bg-rose-50/50 border border-rose-200' : it.isCandidate ? 'bg-amber-50/45 border border-dashed border-amber-300' : it.sub ? 'bg-violet-50/45 border border-violet-100' : 'hover:bg-slate-50') + '">',
+                '<div class="sm:w-24 shrink-0 text-xs sm:text-sm font-extrabold tabular-nums ' + (it.type === '예약' ? 'text-rose-700' : it.isCandidate ? 'text-amber-800' : 'text-navy') + '">' + esc(it.range || it.time) + '</div>',
                 '<div class="flex-1 min-w-0">',
                 '<div class="flex flex-wrap items-center gap-1.5">',
-                '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ' + badgeStyle(it.type, true) + '">확정·' + esc(it.type) + '</span>',
+                '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ' + badgeStyle(it.type, true) + '">' + (it.isCandidate ? '후보·일정' : '확정·' + esc(it.type)) + '</span>',
                 '<h4 class="font-extrabold text-sm sm:text-base">' + esc(it.title) + '</h4>',
                 '</div>',
                 '<p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">' + esc(it.desc) + '</p>',
-                it.mapId ? '<div class="no-print mt-2"><button type="button" data-action="locate-food" data-id="' + it.mapId + '" class="px-2.5 py-1 rounded-lg bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">📍 지도에서 보기</button></div>' : '',
+                it.mapId ? '<div class="no-print mt-2"><button type="button" data-action="locate-food" data-id="' + it.mapId + '" class="px-2.5 py-1 rounded-lg ' + (it.isCandidate ? 'bg-amber-600 hover:bg-amber-700' : 'bg-rose-600 hover:bg-rose-700') + ' text-white text-xs font-bold cursor-pointer">📍 지도에서 보기</button></div>' : '',
                 subHtml,
                 memo ? '<div class="mt-2 inline-block px-2.5 py-1 rounded-lg bg-iceSoft text-xs text-navy"><strong>📝 메모:</strong> ' + esc(memo) + '</div>' : '',
                 '</div>',
