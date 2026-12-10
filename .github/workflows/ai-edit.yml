@@ -23,6 +23,8 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
+      pages: write
+      id-token: write
     outputs:
       should_deploy: ${{ steps.commit.outputs.should_deploy }}
       commit_sha: ${{ steps.commit.outputs.commit_sha }}
@@ -230,6 +232,22 @@ jobs:
             echo "should_deploy=true" >> "$GITHUB_OUTPUT"
           fi
 
+      - name: Prepare static site for Pages
+        if: steps.commit.outputs.should_deploy == 'true'
+        run: |
+          mkdir -p _site
+          cp index.html _site/index.html
+
+      - name: Setup Pages
+        if: steps.commit.outputs.should_deploy == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        if: steps.commit.outputs.should_deploy == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+
   deploy:
     needs: ai-edit
     if: needs.ai-edit.outputs.should_deploy == 'true'
@@ -247,27 +265,6 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
 
     steps:
-      - name: Checkout updated main
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ needs.ai-edit.outputs.commit_sha }}
-
-      - name: Prepare static site
-        run: |
-          mkdir -p _site
-          cp index.html _site/index.html
-
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: "_site"
-
-      - name: Wait for artifact metadata consistency
-        run: sleep 5
-
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
@@ -278,11 +275,11 @@ jobs:
           REPO: ${{ github.repository }}
           ISSUE_NUMBER: ${{ github.event.issue.number }}
           COMMIT_SHA: ${{ needs.ai-edit.outputs.commit_sha }}
+          SUMMARY: ${{ needs.ai-edit.outputs.summary }}
           PAGE_URL: ${{ steps.deployment.outputs.page_url }}
         run: |
-          COMMIT_MSG=$(git log -1 --pretty=%s "$COMMIT_SHA")
           SHORT_SHA=${COMMIT_SHA:0:7}
-          DONE_BODY=$(printf '✅ **수정 및 사이트 배포가 완료되었습니다!**\n\n- **반영 내용**: %s\n- **변경 내역(Diff)**: https://github.com/%s/commit/%s (`%s`)\n- **업데이트된 사이트**: %s\n\n> 추가로 고치고 싶은 점이 있으면 이 이슈에 `/ai ...`로 댓글을 남겨주세요! (새로고침 시 캐시 때문에 바로 안 보이면 잠시 후 다시 새로고침해 주세요.)' "$COMMIT_MSG" "$REPO" "$COMMIT_SHA" "$SHORT_SHA" "$PAGE_URL")
+          DONE_BODY=$(printf '✅ **수정 및 사이트 배포가 완료되었습니다!**\n\n- **반영 내용**: %s\n- **변경 내역(Diff)**: https://github.com/%s/commit/%s (`%s`)\n- **업데이트된 사이트**: %s\n\n> 추가로 고치고 싶은 점이 있으면 이 이슈에 `/ai ...`로 댓글을 남겨주세요! (새로고침 시 캐시 때문에 바로 안 보이면 잠시 후 다시 새로고침해 주세요.)' "$SUMMARY" "$REPO" "$COMMIT_SHA" "$SHORT_SHA" "$PAGE_URL")
           gh issue comment "$ISSUE_NUMBER" -R "$REPO" --body "$DONE_BODY"
 
           gh api "repos/$REPO/issues/$ISSUE_NUMBER/reactions" -f content="hooray" > /dev/null || true
