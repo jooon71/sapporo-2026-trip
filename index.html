@@ -245,6 +245,9 @@
             <button type="button" data-action="toggle-fav-only" id="btn-fav-only" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-amber-100 hover:text-amber-800 cursor-pointer">
               ⭐ 찜만 보기 (<span id="fav-count">0</span>)
             </button>
+            <button type="button" data-action="toggle-food-view" id="btn-food-view" class="px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 hover:bg-ice hover:text-white cursor-pointer">
+              🗂️ 리스트로 보기
+            </button>
           </div>
         </div>
         <div id="food-cat-pills" class="no-print flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
@@ -676,6 +679,7 @@
       let activeFoodCat = 'all';
       let foodQuery = '';
       let favOnly = false;
+      let foodViewMode = 'grid'; // grid | list
       let bieiOpen = false;
 
       // Map state
@@ -1266,6 +1270,11 @@
         const grid = document.getElementById('food-grid');
         const favBadge = document.getElementById('fav-count');
         if (!grid) return;
+
+        grid.className = foodViewMode === 'grid'
+          ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4'
+          : 'grid grid-cols-1 gap-3';
+
         const marks = state.foodMarks || {};
         const favTotal = Object.values(marks).filter((m) => m && m.fav).length;
         if (favBadge) favBadge.textContent = String(favTotal);
@@ -1290,11 +1299,12 @@
           const m = marks[r.id] || { fav: false, visited: false };
           const d1 = fmtDist(haversineM(STAYS[0].coords, r.coords));
           const d3 = fmtDist(haversineM(STAYS[2].coords, r.coords));
+          const isList = foodViewMode === 'list';
           const tone = r.isReserved ? 'border-rose-300 bg-rose-50/30 ring-1 ring-rose-200' : m.visited ? 'border-emerald-300 bg-emerald-50/20' : r.isNear ? 'border-emerald-200 bg-white ring-1 ring-emerald-100' : 'border-slate-200 bg-white';
 
           return [
-            '<div class="rounded-xl border ' + tone + ' p-4 shadow-sm flex flex-col justify-between gap-3">',
-            '<div>',
+            '<div class="rounded-xl border ' + tone + ' p-4 shadow-sm flex ' + (isList ? 'flex-col sm:flex-row sm:items-center' : 'flex-col') + ' justify-between gap-3">',
+            '<div class="' + (isList ? 'flex-1' : '') + '">',
             '<div class="flex flex-wrap items-center gap-1.5 mb-1.5">',
             '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ' + c.badge + '">' + c.icon + ' ' + c.label + '</span>',
             r.isReserved ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-600 text-amber-100">★ 12/19 20:00 예약확정</span>' : '',
@@ -1308,7 +1318,7 @@
             '<div class="bg-sky-50/80 px-2 py-1 rounded-lg">1박 W14: <strong>' + d1 + '</strong></div>',
             '<div class="bg-emerald-50/80 px-2 py-1 rounded-lg">3~4박 Hal: <strong>' + d3 + '</strong></div>',
             '</div></div>',
-            '<div class="no-print pt-2.5 border-t border-slate-100 flex flex-wrap items-center gap-1.5">',
+            '<div class="no-print pt-2.5 ' + (isList ? 'sm:pt-0 sm:border-t-0 sm:border-l sm:pl-4' : 'border-t') + ' border-slate-100 flex flex-wrap items-center gap-1.5">',
             '<button type="button" data-action="locate-food" data-id="' + r.id + '" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-navy text-xs font-bold cursor-pointer">📍 지도</button>',
             '<button type="button" data-action="toggle-fav" data-id="' + r.id + '" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ' + (m.fav ? 'bg-amber-400 text-navy border-amber-400' : 'bg-white text-slate-600 border-slate-200') + '">⭐ 찜</button>',
             '<button type="button" data-action="toggle-visit" data-id="' + r.id + '" class="px-2.5 py-1.5 rounded-lg text-xs font-bold border cursor-pointer ' + (m.visited ? 'bg-nearEmerald text-white border-nearEmerald' : 'bg-white text-slate-600 border-slate-200') + '">✅ 방문</button>',
@@ -1485,6 +1495,12 @@
         if (act === 'toggle-fav-only') {
           favOnly = !favOnly;
           btn.className = favOnly ? 'px-3 py-2 rounded-xl text-xs font-bold bg-warmGold text-white border border-warmGold cursor-pointer' : 'px-3 py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer';
+          renderFoodGrid();
+          return;
+        }
+        if (act === 'toggle-food-view') {
+          foodViewMode = foodViewMode === 'grid' ? 'list' : 'grid';
+          btn.innerHTML = foodViewMode === 'grid' ? '🗂️ 리스트로 보기' : '🎴 카드형으로 보기';
           renderFoodGrid();
           return;
         }
