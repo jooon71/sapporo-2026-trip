@@ -189,7 +189,8 @@
 
         <!-- Tile Switcher -->
         <div class="no-print absolute top-3 right-3 z-[1000] flex items-center bg-white/95 rounded-xl shadow border border-slate-200 p-1">
-          <button type="button" data-action="switch-tile" data-id="voyager" id="btn-tile-voyager" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-navy text-white cursor-pointer">Voyager</button>
+          <button type="button" data-action="switch-tile" data-id="google" id="btn-tile-google" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-navy text-white cursor-pointer">Google</button>
+          <button type="button" data-action="switch-tile" data-id="voyager" id="btn-tile-voyager" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">Voyager</button>
           <button type="button" data-action="switch-tile" data-id="osm" id="btn-tile-osm" class="px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-slate-100 cursor-pointer">OSM</button>
         </div>
 
@@ -685,7 +686,7 @@
       // Map state
       let map = null;
       let tileLayers = {};
-      let activeTile = 'voyager';
+      let activeTile = 'google';
       let tileErrCount = 0;
       let stayLayer = null;
       let circleLayer = null;
@@ -912,6 +913,9 @@
             const L = window.L;
             map = L.map('trip-map', { scrollWheelZoom: false, zoomControl: true });
 
+            tileLayers.google = L.tileLayer('https://{s}.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+              attribution: '&copy; Google Maps', subdomains: ['mt0', 'mt1', 'mt2', 'mt3'], maxZoom: 20,
+            });
             tileLayers.voyager = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
               attribution: '&copy; OSM &copy; CARTO', subdomains: 'abcd', maxZoom: 19,
             });
@@ -919,11 +923,11 @@
               attribution: '&copy; OpenStreetMap', maxZoom: 19,
             });
 
-            tileLayers.voyager.on('tileerror', function () {
+            tileLayers.google.on('tileerror', function () {
               tileErrCount++;
-              if (tileErrCount >= 3 && activeTile === 'voyager') switchTile('osm');
+              if (tileErrCount >= 3 && activeTile === 'google') switchTile('voyager');
             });
-            tileLayers.voyager.addTo(map);
+            tileLayers.google.addTo(map);
 
             // 750m Circles
             circleLayer = L.layerGroup().addTo(map);
@@ -1022,9 +1026,11 @@
         Object.keys(tileLayers).forEach((k) => { if (map.hasLayer(tileLayers[k])) map.removeLayer(tileLayers[k]); });
         tileLayers[name].addTo(map);
         activeTile = name;
+        const bg = document.getElementById('btn-tile-google');
         const bv = document.getElementById('btn-tile-voyager');
         const bo = document.getElementById('btn-tile-osm');
-        if (bv && bo) {
+        if (bg && bv && bo) {
+          bg.className = name === 'google' ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-navy text-white cursor-pointer' : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-slate-100 cursor-pointer';
           bv.className = name === 'voyager' ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-navy text-white cursor-pointer' : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-slate-100 cursor-pointer';
           bo.className = name === 'osm' ? 'px-2.5 py-1 rounded-lg text-[11px] font-bold bg-navy text-white cursor-pointer' : 'px-2.5 py-1 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-slate-100 cursor-pointer';
         }
