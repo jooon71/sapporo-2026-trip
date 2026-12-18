@@ -61,6 +61,13 @@
     .gym-tag { margin-top: 2px; background: #4d7c0f; color: #f7fee7; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 9999px; border: 1.5px solid #fff; white-space: nowrap; }
     .gym-tag.is-member { background: #64748b; }
 
+    /* Day별 동선 순서 배지 */
+    .route-step {
+      width: 22px; height: 22px; border-radius: 9999px; background: var(--rc, #0f172a); color: #fff;
+      font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center;
+      border: 2px solid #fff; box-shadow: 0 2px 6px rgba(15,23,42,.4);
+    }
+
     .leaflet-popup-content-wrapper { border-radius: 14px !important; box-shadow: 0 12px 28px rgba(15,23,42,.2) !important; padding: 0 !important; }
     .leaflet-popup-content { margin: 12px 14px !important; font-family: 'Noto Sans KR', sans-serif !important; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
@@ -74,6 +81,7 @@
       body { background: #fff !important; color: #0f172a !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
       header { background: #0f172a !important; color: #fff !important; border-radius: 12px !important; }
       .no-print { display: none !important; }
+      [data-page-group] { display: block !important; }
       .day-card, .print-avoid { display: block !important; break-inside: avoid; page-break-inside: avoid; margin-bottom: 12px !important; }
       #map-wrapper { height: 280px !important; }
     }
@@ -114,13 +122,28 @@
 
   <!-- PAGE SWITCH TABS -->
   <nav id="page-tabs" class="no-print sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200 shadow-sm" aria-label="페이지 전환">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
-      <div class="flex items-stretch gap-2" role="tablist" aria-label="페이지 전환">
-        <button type="button" role="tab" aria-selected="true" aria-controls="page-trip" data-page-tab data-action="set-page" data-id="trip" class="page-tab-btn flex items-center justify-center gap-1.5 flex-1 px-2.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold border transition cursor-pointer whitespace-nowrap bg-navy text-white border-navy shadow-md">
-          <span class="text-base leading-none">🗺️</span><span>일정 · 맛집 · 쇼핑</span>
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2 sm:py-2.5">
+      <div class="grid grid-cols-4 gap-1.5 sm:flex sm:items-stretch sm:gap-2" role="tablist" aria-label="페이지 전환">
+        <button type="button" role="tab" aria-selected="true" aria-controls="page-map" data-page-tab data-action="set-page" data-id="map" class="page-tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1.5 sm:px-3 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-extrabold border transition cursor-pointer whitespace-nowrap bg-navy text-white border-navy shadow-md">
+          <span class="text-base leading-none">🗺️</span><span>지도·일정</span>
         </button>
-        <button type="button" role="tab" aria-selected="false" aria-controls="page-train" data-page-tab data-action="set-page" data-id="train" class="page-tab-btn flex items-center justify-center gap-1.5 flex-1 px-2.5 py-3 rounded-xl text-xs sm:text-sm font-extrabold border transition cursor-pointer whitespace-nowrap bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200">
-          <span class="text-base leading-none">🚆</span><span>오타루 열차 시간표</span>
+        <button type="button" role="tab" aria-selected="false" aria-controls="page-food" data-page-tab data-action="set-page" data-id="food" class="page-tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1.5 sm:px-3 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-extrabold border transition cursor-pointer whitespace-nowrap bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200">
+          <span class="text-base leading-none">🍽️</span><span>맛집</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="page-shop" data-page-tab data-action="set-page" data-id="shop" class="page-tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1.5 sm:px-3 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-extrabold border transition cursor-pointer whitespace-nowrap bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200">
+          <span class="text-base leading-none">🛍️</span><span>쇼핑</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="page-gym" data-page-tab data-action="set-page" data-id="gym" class="page-tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1.5 sm:px-3 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-extrabold border transition cursor-pointer whitespace-nowrap bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200">
+          <span class="text-base leading-none">💪</span><span>헬스장</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="page-train" data-page-tab data-action="set-page" data-id="train" class="page-tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1.5 sm:px-3 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-extrabold border transition cursor-pointer whitespace-nowrap bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200">
+          <span class="text-base leading-none">🚆</span><span>오타루 열차</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="page-flight" data-page-tab data-action="set-page" data-id="flight" class="page-tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1.5 sm:px-3 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-extrabold border transition cursor-pointer whitespace-nowrap bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200">
+          <span class="text-base leading-none">✈️</span><span>항공·숙소</span>
+        </button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="page-check" data-page-tab data-action="set-page" data-id="check" class="page-tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1.5 sm:px-3 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-extrabold border transition cursor-pointer whitespace-nowrap bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200">
+          <span class="text-base leading-none">✅</span><span>준비물</span>
         </button>
       </div>
     </div>
@@ -128,62 +151,8 @@
 
   <main class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-7">
 
-    <!-- ===== PAGE 1: TRIP (일정 · 맛집 · 쇼핑) ===== -->
-    <div id="page-trip" data-page-group="trip" class="space-y-7" role="tabpanel" aria-label="일정 · 맛집 · 쇼핑">
-
-    <!-- 2. FLIGHT SUMMARY -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 print-avoid">
-      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
-        <div>
-          <h2 class="text-lg sm:text-xl font-extrabold flex items-center gap-2"><span>✈️</span> 확정 항공편 요약</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">위탁 수하물 공통: 인당 1 × 15kg · 탑승객 배지를 누르면 작성자가 전환됩니다.</p>
-        </div>
-        <div id="passenger-badges" class="flex flex-wrap items-center gap-1.5"></div>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
-        <div class="rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50/75 to-white p-4 sm:p-5">
-          <div class="flex items-center justify-between mb-3">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-ice text-white">가는 편 · 인천 T1 → 신치토세 I</span>
-            <span class="text-xs font-bold text-slate-500">12/19 (토)</span>
-          </div>
-          <div class="flex items-center justify-between gap-3 my-3">
-            <div><p class="text-2xl font-extrabold tabular-nums">09:40</p><p class="text-xs font-semibold text-slate-600">인천국제공항 T1</p></div>
-            <div class="flex-1 flex flex-col items-center px-2">
-              <span class="text-[11px] font-bold text-ice">2시간 40분</span>
-              <div class="w-full flex items-center gap-1 my-1"><span class="w-2 h-2 rounded-full bg-ice"></span><div class="flex-1 h-0.5 bg-sky-300"></div><span class="text-ice text-xs">✈</span></div>
-              <span class="text-[11px] text-slate-500">보잉 787 · 1×15kg</span>
-            </div>
-            <div class="text-right"><p class="text-2xl font-extrabold tabular-nums">12:20</p><p class="text-xs font-semibold text-slate-600">신치토세 공항 I</p></div>
-          </div>
-          <div class="mt-3 pt-3 border-t border-sky-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="font-extrabold">에어프레미아 YP751</span>
-            <span class="px-2 py-0.5 rounded bg-white border border-slate-200 font-mono text-[11px]">예약번호 3346****2973</span>
-          </div>
-        </div>
-
-        <div class="rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-4 sm:p-5">
-          <div class="flex items-center justify-between mb-3">
-            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-navy text-white">오는 편 · 신치토세 I → 인천 T1</span>
-            <span class="text-xs font-bold text-slate-500">12/23 (수)</span>
-          </div>
-          <div class="flex items-center justify-between gap-3 my-3">
-            <div><p class="text-2xl font-extrabold tabular-nums">14:40</p><p class="text-xs font-semibold text-slate-600">신치토세 공항 I</p></div>
-            <div class="flex-1 flex flex-col items-center px-2">
-              <span class="text-[11px] font-bold text-navy">3시간 30분</span>
-              <div class="w-full flex items-center gap-1 my-1"><span class="w-2 h-2 rounded-full bg-navy"></span><div class="flex-1 h-0.5 bg-slate-300"></div><span class="text-navy text-xs">✈</span></div>
-              <span class="text-[11px] text-slate-500">B737MAX8 · 1×15kg</span>
-            </div>
-            <div class="text-right"><p class="text-2xl font-extrabold tabular-nums">18:10</p><p class="text-xs font-semibold text-slate-600">인천국제공항 T1</p></div>
-          </div>
-          <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
-            <span class="font-extrabold">트리니티항공 TW264</span>
-            <span class="px-2 py-0.5 rounded bg-white border border-slate-200 font-mono text-[11px]">예약번호 3346****4829</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
+    <!-- ===== PAGE 1: 지도 · 일정 ===== -->
+    <div id="page-map" data-page-group="map" class="space-y-7" role="tabpanel" aria-label="지도 · 일정">
     <!-- 3. INTERACTIVE MAP -->
     <section id="map-section" class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden print-avoid">
       <div class="px-5 py-4 sm:px-6 border-b border-slate-100 space-y-3">
@@ -208,6 +177,15 @@
         <div id="map-filter-chips" class="no-print flex flex-wrap items-center gap-1.5"></div>
       </div>
 
+      <!-- Day별 동선 선택 -->
+      <div class="no-print px-3 sm:px-4 py-2.5 bg-slate-50/80 border-t border-slate-100">
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-extrabold text-slate-500 shrink-0">🧭 동선</span>
+          <div id="route-chips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5"></div>
+        </div>
+        <p id="route-info" class="text-[11px] text-slate-600 mt-1.5 font-semibold leading-relaxed"></p>
+      </div>
+
       <div id="map-wrapper" class="relative isolate z-0 w-full h-[360px] md:h-[480px] bg-slate-200">
         <div id="trip-map" class="w-full h-full"></div>
 
@@ -225,67 +203,17 @@
         </div>
       </div>
 
-      <!-- 3 Accommodation Cards -->
-      <div class="p-4 sm:p-5 bg-slate-50/75 border-t border-slate-100">
-        <div id="stay-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
-      </div>
     </section>
 
-    <!-- 3-2. SHOPPING SPOTS -->
-    <section id="shopping-section" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4 print-avoid">
-      <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3 pb-4 border-b border-slate-100">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold flex flex-wrap items-center gap-2">
-            <span>🛍️</span> 삿포로 쇼핑 스팟 7곳
-            <span id="shop-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-fuchsia-100 text-fuchsia-800">7곳</span>
-          </h2>
-          <p class="text-xs text-slate-500 mt-1">유튜브 쇼츠 「하루에 10km 걷고 깨달은 삿포로 쇼핑루트」 동선 기준 · 영업시간·좌표는 2026-12 직접 확인.</p>
-          <p class="text-xs text-fuchsia-900 bg-fuchsia-50 border border-fuchsia-200 rounded-lg px-3 py-1 mt-1.5 inline-block font-semibold">
-            🧭 추천 동선: 다이마루 → 스텔라 플레이스 → BEAMS → 파르코 → 미츠코시 → 휴먼메이드 → 돈키호테 (삿포로역 → 스스키노 방향 한 줄)
-          </p>
-        </div>
-        <div class="no-print flex flex-wrap items-center gap-1.5">
-          <button type="button" data-action="map-view" data-id="shopping" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-fuchsia-600 text-white hover:bg-fuchsia-700 cursor-pointer">🛍️ 지도에서 동선 보기</button>
-        </div>
-      </div>
-      <div id="shop-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-      <p class="text-[11px] text-slate-500 leading-relaxed">
-        💳 쿠폰·면세 안내: 다이마루 5% 게스트 쿠폰은 1회 3,000엔 이상 결제 시 사용 가능하며 식품·특가품·시계·일부 럭셔리 브랜드는 대상에서 빠집니다. 파르코·미츠코시·스텔라 플레이스는 백화점 5% 쿠폰 대상이 아니고, 브랜드별 면세(Tax Free)는 매장에서 바로 처리됩니다.
-      </p>
-    </section>
 
-    <!-- 3-3. GYMS NEAR STAYS -->
-    <section id="gym-section" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4 print-avoid">
-      <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3 pb-4 border-b border-slate-100">
-        <div>
-          <h2 class="text-xl sm:text-2xl font-extrabold flex flex-wrap items-center gap-2">
-            <span>💪</span> 숙소 근처 헬스장 7곳
-            <span id="gym-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-lime-100 text-lime-800">일일권 4 · 공공 1 · 회원제 2</span>
-          </h2>
-          <p class="text-xs text-slate-500 mt-1">공식 홈페이지·구글맵 2026-12-18 확인 · 거리는 Google Maps 도보 경로 기준 · 확인 안 된 항목은 "확인 필요"로 표시했습니다.</p>
-          <p class="text-xs text-lime-900 bg-lime-50 border border-lime-200 rounded-lg px-3 py-1.5 mt-1.5 font-semibold leading-relaxed">
-            🧭 한 줄 결론: 1박(W14)은 <strong>POWERHOUSE GYM</strong>(도보 11분 · 2,800엔 · 실내화 대여) → 3~4박(Hal)은 <strong>에니타임 야마하나</strong>(도보 12분 · 2,500엔/2시간). 사우나까지 원하면 <strong>골드짐 오도리</strong>(3,740엔/5시간). 돈 아끼고 신분증 걱정 없이 가려면 <strong>나카지마 체육센터</strong>(430엔 · 현금 · 실내화 지참).
-          </p>
-        </div>
-        <div class="no-print flex flex-wrap items-center gap-1.5">
-          <button type="button" data-action="map-view" data-id="gym" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-lime-600 text-white hover:bg-lime-700 cursor-pointer whitespace-nowrap">💪 지도에서 보기</button>
-        </div>
-      </div>
-      <div id="gym-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-      <p class="text-[11px] text-slate-600 leading-relaxed bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
-        ⚠️ 일본 헬스장 공통 주의: ① 입구에서 <strong>실내 운동화</strong>로 갈아신어야 합니다(겨울 부츠·샌들 불가). ② 수건은 대부분 대여(250엔~)이거나 지참입니다. ③ <strong>사진 있는 신분증(여권)</strong>을 챙기세요. ④ 에니타임 비지터는 "현주소가 적힌 본인확인서류"를 요구해 <strong>여권만으로 되는지 확인 필요</strong>합니다. ⑤ 골드짐은 입회 규정상 타투 금지입니다(비지터 적용 여부 확인 필요). ⑥ 24시간 회원제 짐(FIT PLACE24·FITNESS24·WELL AGING24)은 일일권이 없어 이번 5일 일정에는 맞지 않습니다 — W14 바로 앞 WELL AGING24(대통서17 · 도보 5분)도 회원제이고 무료 체험 1회만 가능합니다.
-      </p>
-    </section>
-
-    <!-- 4. TABS + TIMELINE + RESTAURANT LIST -->
-    <section class="space-y-5">
+      <section class="space-y-5">
       <div id="main-tabs" class="no-print flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
 
       <div id="timeline-section" class="space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
           <div>
             <h2 class="text-xl sm:text-2xl font-extrabold flex items-center gap-2"><span>🗓️</span> 4박 5일 공동 타임라인</h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">확정 일정만 고정되어 있습니다. 빈 시간대는 <strong>[+ 일정 추가]</strong> 또는 맛집 카드의 <strong>[+ 일정에 담기]</strong>로 채워보세요.</p>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">확정 일정만 고정되어 있습니다. Day 탭을 고르면 위 지도 동선도 그날 동선으로 바뀌고, 지도가 그 동선에 맞춰 확대됩니다.</p>
           </div>
           <div class="flex flex-wrap items-center gap-1.5 text-[11px] font-bold">
             <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-800 border border-sky-200">확정·항공</span>
@@ -298,8 +226,11 @@
         </div>
         <div id="itinerary-list" class="space-y-5"></div>
       </div>
+      </section>
+    </div><!-- /#page-map -->
 
-      <!-- Restaurant Candidate List -->
+    <!-- ===== PAGE 2: 맛집 ===== -->
+    <div id="page-food" data-page-group="food" class="hidden space-y-7" role="tabpanel" aria-label="맛집">
       <div id="restaurants-section" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4">
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
           <div>
@@ -325,26 +256,63 @@
         <div id="food-cat-pills" class="no-print flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
         <div id="food-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
       </div>
-    </section>
+    </div><!-- /#page-food -->
 
-    <!-- 5. CHECKLIST -->
-    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 print-avoid">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+    <!-- ===== PAGE 3: 쇼핑 ===== -->
+    <div id="page-shop" data-page-group="shop" class="hidden space-y-7" role="tabpanel" aria-label="쇼핑">
+    <!-- 3-2. SHOPPING SPOTS -->
+    <section id="shopping-section" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4 print-avoid">
+      <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3 pb-4 border-b border-slate-100">
         <div>
-          <h2 class="text-lg sm:text-xl font-extrabold flex items-center gap-2"><span>✅</span> 출발 전 체크리스트</h2>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">체크 상태와 추가 항목은 자동 저장됩니다.</p>
+          <h2 class="text-xl sm:text-2xl font-extrabold flex flex-wrap items-center gap-2">
+            <span>🛍️</span> 삿포로 쇼핑 스팟 7곳
+            <span id="shop-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-fuchsia-100 text-fuchsia-800">7곳</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">유튜브 쇼츠 「하루에 10km 걷고 깨달은 삿포로 쇼핑루트」 동선 기준 · 영업시간·좌표는 2026-12 직접 확인.</p>
+          <p class="text-xs text-fuchsia-900 bg-fuchsia-50 border border-fuchsia-200 rounded-lg px-3 py-1 mt-1.5 inline-block font-semibold">
+            🧭 추천 동선: 다이마루 → 스텔라 플레이스 → BEAMS → 파르코 → 미츠코시 → 휴먼메이드 → 돈키호테 (삿포로역 → 스스키노 방향 한 줄)
+          </p>
         </div>
-        <span id="chk-progress" class="text-sm font-extrabold text-ice">0 / 6 완료</span>
+        <div class="no-print flex flex-wrap items-center gap-1.5">
+          <button type="button" data-action="map-view" data-id="shopping" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-fuchsia-600 text-white hover:bg-fuchsia-700 cursor-pointer">🛍️ 지도에서 동선 보기</button>
+        </div>
       </div>
-      <form id="chk-form" class="no-print flex gap-2 mb-4">
-        <input type="text" id="chk-input" placeholder="새 준비물이나 확인 항목 입력..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ice" />
-        <button type="submit" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-slate-800 text-white text-sm font-bold cursor-pointer shrink-0">추가</button>
-      </form>
-      <ul id="chk-list" class="space-y-2"></ul>
+      <div id="shop-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <p class="text-[11px] text-slate-500 leading-relaxed">
+        💳 쿠폰·면세 안내: 다이마루 5% 게스트 쿠폰은 1회 3,000엔 이상 결제 시 사용 가능하며 식품·특가품·시계·일부 럭셔리 브랜드는 대상에서 빠집니다. 파르코·미츠코시·스텔라 플레이스는 백화점 5% 쿠폰 대상이 아니고, 브랜드별 면세(Tax Free)는 매장에서 바로 처리됩니다.
+      </p>
     </section>
-    </div><!-- /#page-trip -->
 
-    <!-- ===== PAGE 2: OTARU TRAIN TIMETABLE ===== -->
+    </div><!-- /#page-shop -->
+
+    <!-- ===== PAGE 4: 헬스장 ===== -->
+    <div id="page-gym" data-page-group="gym" class="hidden space-y-7" role="tabpanel" aria-label="헬스장">
+    <!-- 3-3. GYMS NEAR STAYS -->
+    <section id="gym-section" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4 print-avoid">
+      <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold flex flex-wrap items-center gap-2">
+            <span>💪</span> 숙소 근처 헬스장 7곳
+            <span id="gym-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-lime-100 text-lime-800">일일권 4 · 공공 1 · 회원제 2</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">공식 홈페이지·구글맵 2026-12-18 확인 · 거리는 Google Maps 도보 경로 기준 · 확인 안 된 항목은 "확인 필요"로 표시했습니다.</p>
+          <p class="text-xs text-lime-900 bg-lime-50 border border-lime-200 rounded-lg px-3 py-1.5 mt-1.5 font-semibold leading-relaxed">
+            🧭 한 줄 결론: 1박(W14)은 <strong>POWERHOUSE GYM</strong>(도보 11분 · 2,800엔 · 실내화 대여) → 3~4박(Hal)은 <strong>에니타임 야마하나</strong>(도보 12분 · 2,500엔/2시간). 사우나까지 원하면 <strong>골드짐 오도리</strong>(3,740엔/5시간). 돈 아끼고 신분증 걱정 없이 가려면 <strong>나카지마 체육센터</strong>(430엔 · 현금 · 실내화 지참).
+          </p>
+        </div>
+        <div class="no-print flex flex-wrap items-center gap-1.5">
+          <button type="button" data-action="map-view" data-id="gym" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-lime-600 text-white hover:bg-lime-700 cursor-pointer whitespace-nowrap">💪 지도에서 보기</button>
+        </div>
+      </div>
+      <div id="gym-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <p class="text-[11px] text-slate-600 leading-relaxed bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+        ⚠️ 일본 헬스장 공통 주의: ① 입구에서 <strong>실내 운동화</strong>로 갈아신어야 합니다(겨울 부츠·샌들 불가). ② 수건은 대부분 대여(250엔~)이거나 지참입니다. ③ <strong>사진 있는 신분증(여권)</strong>을 챙기세요. ④ 에니타임 비지터는 "현주소가 적힌 본인확인서류"를 요구해 <strong>여권만으로 되는지 확인 필요</strong>합니다. ⑤ 골드짐은 입회 규정상 타투 금지입니다(비지터 적용 여부 확인 필요). ⑥ 24시간 회원제 짐(FIT PLACE24·FITNESS24·WELL AGING24)은 일일권이 없어 이번 5일 일정에는 맞지 않습니다 — W14 바로 앞 WELL AGING24(대통서17 · 도보 5분)도 회원제이고 무료 체험 1회만 가능합니다.
+      </p>
+    </section>
+
+    </div><!-- /#page-gym -->
+
+    <!-- ===== PAGE 5: OTARU TRAIN TIMETABLE ===== -->
     <div id="page-train" data-page-group="train" class="hidden space-y-6" role="tabpanel" aria-label="오타루 열차 시간표">
 
       <!-- 6-1. ROUTE HEADER + KEY SUMMARY CARDS -->
@@ -539,6 +507,91 @@
         </div>
       </section>
     </div><!-- /#page-train -->
+
+    <!-- ===== PAGE 6: 항공 · 숙소 ===== -->
+    <div id="page-flight" data-page-group="flight" class="hidden space-y-7" role="tabpanel" aria-label="항공 · 숙소">
+    <!-- 2. FLIGHT SUMMARY -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 print-avoid">
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold flex items-center gap-2"><span>✈️</span> 확정 항공편 요약</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">위탁 수하물 공통: 인당 1 × 15kg · 탑승객 배지를 누르면 작성자가 전환됩니다.</p>
+        </div>
+        <div id="passenger-badges" class="flex flex-wrap items-center gap-1.5"></div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
+        <div class="rounded-xl border border-sky-200 bg-gradient-to-br from-sky-50/75 to-white p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-ice text-white">가는 편 · 인천 T1 → 신치토세 I</span>
+            <span class="text-xs font-bold text-slate-500">12/19 (토)</span>
+          </div>
+          <div class="flex items-center justify-between gap-3 my-3">
+            <div><p class="text-2xl font-extrabold tabular-nums">09:40</p><p class="text-xs font-semibold text-slate-600">인천국제공항 T1</p></div>
+            <div class="flex-1 flex flex-col items-center px-2">
+              <span class="text-[11px] font-bold text-ice">2시간 40분</span>
+              <div class="w-full flex items-center gap-1 my-1"><span class="w-2 h-2 rounded-full bg-ice"></span><div class="flex-1 h-0.5 bg-sky-300"></div><span class="text-ice text-xs">✈</span></div>
+              <span class="text-[11px] text-slate-500">보잉 787 · 1×15kg</span>
+            </div>
+            <div class="text-right"><p class="text-2xl font-extrabold tabular-nums">12:20</p><p class="text-xs font-semibold text-slate-600">신치토세 공항 I</p></div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-sky-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-extrabold">에어프레미아 YP751</span>
+            <span class="px-2 py-0.5 rounded bg-white border border-slate-200 font-mono text-[11px]">예약번호 3346****2973</span>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-gradient-to-br from-slate-50 to-white p-4 sm:p-5">
+          <div class="flex items-center justify-between mb-3">
+            <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-navy text-white">오는 편 · 신치토세 I → 인천 T1</span>
+            <span class="text-xs font-bold text-slate-500">12/23 (수)</span>
+          </div>
+          <div class="flex items-center justify-between gap-3 my-3">
+            <div><p class="text-2xl font-extrabold tabular-nums">14:40</p><p class="text-xs font-semibold text-slate-600">신치토세 공항 I</p></div>
+            <div class="flex-1 flex flex-col items-center px-2">
+              <span class="text-[11px] font-bold text-navy">3시간 30분</span>
+              <div class="w-full flex items-center gap-1 my-1"><span class="w-2 h-2 rounded-full bg-navy"></span><div class="flex-1 h-0.5 bg-slate-300"></div><span class="text-navy text-xs">✈</span></div>
+              <span class="text-[11px] text-slate-500">B737MAX8 · 1×15kg</span>
+            </div>
+            <div class="text-right"><p class="text-2xl font-extrabold tabular-nums">18:10</p><p class="text-xs font-semibold text-slate-600">인천국제공항 T1</p></div>
+          </div>
+          <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="font-extrabold">트리니티항공 TW264</span>
+            <span class="px-2 py-0.5 rounded bg-white border border-slate-200 font-mono text-[11px]">예약번호 3346****4829</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3-1. STAY CARDS -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4 print-avoid">
+      <div class="pb-4 border-b border-slate-100">
+        <h2 class="text-lg sm:text-xl font-extrabold flex items-center gap-2"><span>🏨</span> 숙소 3곳</h2>
+        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">1박(W14) → 2박(조잔케이) → 3~4박(Hal) · 카드를 누르면 지도 탭으로 이동해 해당 숙소를 확대합니다.</p>
+      </div>
+      <div id="stay-cards" class="grid grid-cols-1 md:grid-cols-3 gap-3.5"></div>
+    </section>
+
+    </div><!-- /#page-flight -->
+
+    <!-- ===== PAGE 7: 준비물 ===== -->
+    <div id="page-check" data-page-group="check" class="hidden space-y-7" role="tabpanel" aria-label="준비물">
+    <!-- 5. CHECKLIST -->
+    <section class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 print-avoid">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-lg sm:text-xl font-extrabold flex items-center gap-2"><span>✅</span> 출발 전 체크리스트</h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">체크 상태와 추가 항목은 자동 저장됩니다.</p>
+        </div>
+        <span id="chk-progress" class="text-sm font-extrabold text-ice">0 / 6 완료</span>
+      </div>
+      <form id="chk-form" class="no-print flex gap-2 mb-4">
+        <input type="text" id="chk-input" placeholder="새 준비물이나 확인 항목 입력..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-ice" />
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-navy hover:bg-slate-800 text-white text-sm font-bold cursor-pointer shrink-0">추가</button>
+      </form>
+      <ul id="chk-list" class="space-y-2"></ul>
+    </section>
+    </div><!-- /#page-check -->
   </main>
 
   <footer class="max-w-6xl mx-auto px-4 py-8 text-center text-xs text-slate-400">
@@ -912,6 +965,88 @@
         { id: 'g06', name: 'FITNESS24 난4 이시야마도리', jp: 'FITNESS24 南4石山通', coords: [43.0541114, 141.3424496], addr: '주오구 미나미4조 니시10-1003-4 LAVITA410 1F', kind: 'member', kindTxt: '회원제', price: '일일권 없음 · 월 7,040엔', passTxt: '등록금 5,500엔', hours: '24시간 · 연중무휴 (스태프 평일 9:00~12:00·17:00~21:00, 수요일 없음)', gear: '회원 등록(신분증·결제수단)', w14: '도보 12분 · 0.8km', hal: '도보 20분 · 1.4km', memo: 'W14에서 도보 12분으로 가깝고 샤워실이 있지만 회원제입니다. 일일권이 없어 이번 일정에는 해당 없음.', check: '', url: 'https://www.fitness24.jp/gym/minami4/', top: false },
       ];
 
+      // =========================================================
+      // 3-2. Day별 일정 동선 (지도 Polyline)
+      //  DAY_ROUTES는 위 DAYS의 확정 일정을 시간 순서대로 옮긴 좌표 목록이다.
+      //  ref: RESTAURANTS / STAYS / SHOPPING / GYMS 의 id · p: 이름 있는 지점(PLACES)
+      // =========================================================
+      const PLACES = {
+        cts: { name: '신치토세 공항', coords: [42.7791317, 141.6866364] },
+        sapporoSt: { name: '삿포로역', coords: [43.0686606, 141.3507552] },
+        otaruSt: { name: '오타루역', coords: [43.1976982, 140.9936905] },
+        sunagawa: { name: '스나가와 오아시스', coords: [43.5222645, 141.9299631] },
+        bieiTree: { name: '비에이 크리스마스 나무', coords: [43.554386, 142.444217] },
+        bieiSt: { name: '비에이역', coords: [43.5911116, 142.4617046] },
+        shirahige: { name: '흰수염 폭포', coords: [43.4745585, 142.6393176] },
+        takushinkan: { name: '탁신관', coords: [43.52988, 142.4893646] },
+        iwamizawa: { name: '이와미자와 휴게소', coords: [43.1949361, 141.8012685] },
+        susukinoDrop: { name: '다이와 로이네트 호텔 스스키노', coords: [43.0558549, 141.3570459] },
+      };
+
+      const DAY_ROUTE_COLORS = {
+        day1: '#0284c7', day2: '#7c3aed', day3: '#0d9488', day4: '#d97706', day5: '#e11d48',
+      };
+
+      const DAY_ROUTES = [
+        {
+          id: 'day1', label: 'Day 1', date: '12/19 (토)',
+          stops: [
+            { t: '12:20', label: '신치토세 공항 도착', p: 'cts' },
+            { t: '14:10', label: '라멘 신겐 남6조점', ref: 'r20' },
+            { t: '15:00', label: '숙소 W14 체크인', ref: 'stay1' },
+            { t: '18:00', label: '징기스칸 라무', ref: 'r40' },
+            { t: '20:00', label: '슈안 고다이 (예약확정)', ref: 'r00' },
+          ],
+        },
+        {
+          id: 'day2', label: 'Day 2', date: '12/20 (일)',
+          stops: [
+            { t: '10:00', label: '숙소 W14 체크아웃', ref: 'stay1' },
+            { t: '10:20', label: '니조시장', ref: 'r41' },
+            { t: '10:30', label: '타케에 스시', ref: 'r42' },
+            { t: '13:45', label: '삿포로역 (송영버스 탑승)', p: 'sapporoSt' },
+            { t: '15:10', label: '쇼게쓰 그랜드 호텔', ref: 'stay2' },
+          ],
+        },
+        {
+          id: 'day3', label: 'Day 3', date: '12/21 (월)',
+          note: '숙소 체크인(15:00)은 일정표상 시간이고, 동선은 오타루 일정을 마치고 밤에 Hal로 복귀하는 순서로 이었습니다.',
+          stops: [
+            { t: '10:30', label: '쇼게쓰 호텔 출발', ref: 'stay2' },
+            { t: '11:45', label: '삿포로역 도착', p: 'sapporoSt' },
+            { t: '12:30', label: '오타루역·삼각시장', p: 'otaruSt' },
+            { t: '12:30', label: '오타루이치바쇼쿠도', ref: 'r35' },
+            { t: '13:30', label: '누벨바그 르타오', ref: 'r36' },
+            { t: '14:00', label: '르타오 본점', ref: 'r37' },
+            { t: '15:30', label: '중화식당 케이엔', ref: 'r38' },
+            { t: '19:00', label: '오타루 소바야 야부한', ref: 'r39' },
+            { t: '밤', label: '숙소 (호스트 Hal) 복귀', ref: 'stay3' },
+          ],
+        },
+        {
+          id: 'day4', label: 'Day 4', date: '12/22 (화)',
+          note: '비에이 투어 버스 구간이라 정차 지점만 직선으로 연결했습니다.',
+          stops: [
+            { t: '07:05', label: '숙소 Hal 출발 (우버)', ref: 'stay3' },
+            { t: '07:30', label: '삿포로역 북광장', p: 'sapporoSt' },
+            { t: '09:00', label: '스나가와 오아시스', p: 'sunagawa' },
+            { t: '10:45', label: '비에이 크리스마스 나무', p: 'bieiTree' },
+            { t: '11:40', label: '비에이역 (점심)', p: 'bieiSt' },
+            { t: '13:35', label: '흰수염 폭포', p: 'shirahige' },
+            { t: '14:25', label: '탁신관 자작나무 숲', p: 'takushinkan' },
+            { t: '17:15', label: '이와미자와 휴게소', p: 'iwamizawa' },
+            { t: '18:05', label: '스스키노 하차', p: 'susukinoDrop' },
+          ],
+        },
+        {
+          id: 'day5', label: 'Day 5', date: '12/23 (수)',
+          stops: [
+            { t: '10:00', label: '숙소 Hal 체크아웃', ref: 'stay3' },
+            { t: '14:40', label: '신치토세 공항 출발', p: 'cts' },
+          ],
+        },
+      ];
+
       const BIEI_SUB = [
         { time: '07:30', text: '삿포로역 북광장 공중화장실 앞 미팅 (여행 한 그릇 깃발)' },
         { time: '07:50', text: '투어 정시 출발 (라이카 사진 촬영 포함)' },
@@ -990,7 +1125,8 @@
       let state = loadLocal();
       let currentAuthor = safeStorage.get(KEY_AUTHOR) || '준기';
       let activeTab = 'all';
-      let activePage = 'trip'; // trip | train
+      const PAGES = ['map', 'food', 'shop', 'gym', 'train', 'flight', 'check'];
+      let activePage = 'map'; // 지도·일정(첫 화면) | 맛집 | 쇼핑 | 헬스장 | 열차 | 항공·숙소 | 준비물
       let activeFoodCat = 'all';
       let foodQuery = '';
       let favOnly = false;
@@ -1011,6 +1147,9 @@
       let shopMarkers = {};
       let gymLayer = null;
       let gymMarkers = {};
+      let routeLayer = null;
+      let routeBadgeLayer = null;
+      let activeRoute = 'all'; // all | day1..day5 | off
       let showCircles = true;
       let mapFilter = 'all'; // all | reserved | near | cat key
 
@@ -1392,6 +1531,11 @@
             });
 
             refreshMapMarkers();
+            // Day별 동선 레이어 (선 + 순서 배지)
+            routeLayer = L.layerGroup().addTo(map);
+            routeBadgeLayer = L.layerGroup().addTo(map);
+            renderRoutes();
+            renderRouteChips();
             fitMapView('downtown');
             const ov = document.getElementById('map-overlay');
             if (ov) ov.classList.add('hidden');
@@ -1469,10 +1613,186 @@
           refreshMapMarkers();
           renderMapChips();
           pts = [...GYMS.map((g) => g.coords), STAYS[0].coords, STAYS[2].coords];
+        } else if (mode === 'routes') {
+          pts = activeRoute === 'off' ? [] : routeCoordsFor(activeRoute);
+          if (!pts.length) pts = [...STAYS.map((s) => s.coords)];
         } else {
           pts = [...STAYS.map((s) => s.coords), ...RESTAURANTS.map((r) => r.coords)];
         }
         if (pts.length) map.fitBounds(window.L.latLngBounds(pts), { padding: [40, 40], maxZoom: (mode === 'nearby750' || mode === 'gym') ? 15 : 14 });
+      }
+
+      // 지도 탭이 아닐 때 카드의 "지도 보기"를 누르면 지도 탭으로 옮긴 뒤 크기를 다시 계산하고 플롯한다.
+      function withMap(cb) {
+        if (!map) return;
+        const run = function () {
+          if (!map) return;
+          map.invalidateSize();
+          const sec = document.getElementById('map-section');
+          if (sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          cb();
+        };
+        if (activePage !== 'map') {
+          setPage('map', true);
+          setTimeout(run, 240);
+        } else {
+          run();
+        }
+      }
+
+      // =========================================================
+      // 6-2. DAY ROUTES (Leaflet Polyline)
+      // =========================================================
+      function routeStopCoords(stop) {
+        if (stop.coords) return stop.coords;
+        if (stop.ref) {
+          const find = (arr, key) => (arr || []).find((x) => x && x.id === stop.ref);
+          const hit = find(RESTAURANTS) || find(STAYS) || find(SHOPPING) || find(GYMS);
+          if (hit && hit.coords) return hit.coords;
+        }
+        if (stop.p && PLACES[stop.p]) return PLACES[stop.p].coords;
+        return null;
+      }
+
+      function dayStops(day) {
+        return (day.stops || [])
+          .map((s) => { const c = routeStopCoords(s); return c ? { t: s.t, label: s.label, coords: c } : null; })
+          .filter(Boolean);
+      }
+
+      function dayRouteDistance(day) {
+        const pts = dayStops(day).map((p) => p.coords);
+        let sum = 0;
+        for (let i = 1; i < pts.length; i++) sum += haversineM(pts[i - 1], pts[i]);
+        return sum;
+      }
+
+      function routeCoordsFor(mode) {
+        if (mode && mode !== 'all' && mode !== 'off') {
+          const d = DAY_ROUTES.find((x) => x.id === mode);
+          return d ? dayStops(d).map((p) => p.coords) : [];
+        }
+        const out = [];
+        DAY_ROUTES.forEach((d) => dayStops(d).forEach((p) => out.push(p.coords)));
+        return out;
+      }
+
+      function routePopupHtml(day, pts, dist) {
+        return [
+          '<div class="min-w-[220px] max-w-[280px]">',
+          '<span class="inline-block px-2 py-0.5 rounded-full text-[10px] font-extrabold text-white mb-1" style="background:' + (DAY_ROUTE_COLORS[day.id] || '#0f172a') + '">' + day.label + ' 동선</span>',
+          '<h3 class="font-extrabold text-sm text-navy">' + esc(day.date) + ' · ' + pts.length + '개 지점 · 직선 ' + fmtDist(dist) + '</h3>',
+          '<ol class="mt-1.5 space-y-1">',
+          pts.map((p, i) => '<li class="flex gap-2 text-[11px] text-slate-700"><span class="shrink-0 font-extrabold tabular-nums" style="color:' + (DAY_ROUTE_COLORS[day.id] || '#0f172a') + '">' + (i + 1) + '</span><span class="shrink-0 text-slate-400 tabular-nums w-9">' + esc(p.t || '') + '</span><span>' + esc(p.label) + '</span></li>').join(''),
+          '</ol>',
+          day.note ? '<p class="text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg p-2 mt-1.5 leading-relaxed">' + esc(day.note) + '</p>' : '',
+          '<p class="text-[10px] text-slate-400 mt-1.5">※ 거리는 지점 간 직선 거리 합계입니다.</p>',
+          '</div>',
+        ].join('');
+      }
+
+      function renderRouteInfo() {
+        const el = document.getElementById('route-info');
+        if (!el) return;
+        if (activeRoute === 'off') {
+          el.textContent = '동선을 껐습니다. Day 버튼을 누르면 해당 날짜 동선만 표시됩니다.';
+          return;
+        }
+        if (activeRoute === 'all') {
+          const total = DAY_ROUTES.reduce((s, d) => s + dayRouteDistance(d), 0);
+          const cnt = DAY_ROUTES.reduce((s, d) => s + dayStops(d).length, 0);
+          el.textContent = '전체 동선: Day 1~5 · ' + cnt + '개 지점 · 직선 ' + fmtDist(total) + ' — Day 버튼을 누르면 그날 동선만 선명해지고 지도가 그 동선에 맞춰집니다.';
+          return;
+        }
+        const day = DAY_ROUTES.find((d) => d.id === activeRoute);
+        if (!day) { el.textContent = ''; return; }
+        const pts = dayStops(day);
+        const first = pts[0] ? pts[0].t : '';
+        const last = pts[pts.length - 1] ? pts[pts.length - 1].t : '';
+        el.textContent = day.label + ' 동선 (' + day.date + ') · ' + pts.length + '개 지점 · 직선 ' + fmtDist(dayRouteDistance(day)) +
+          (first && last ? ' · ' + first + '~' + last : '') + ' — 다른 날 동선은 흐리게 보입니다.' +
+          (day.note ? ' ' + day.note : '');
+      }
+
+      function renderRouteChips() {
+        const wrap = document.getElementById('route-chips');
+        if (!wrap) return;
+        const base = 'shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-extrabold border transition cursor-pointer ';
+        const items = [{ id: 'all', label: '🧭 전체 동선' }]
+          .concat(DAY_ROUTES.map((d) => ({ id: d.id, label: d.label, color: DAY_ROUTE_COLORS[d.id] })))
+          .concat([{ id: 'off', label: '동선 끄기' }]);
+        wrap.innerHTML = items.map((it) => {
+          const on = activeRoute === it.id;
+          if (it.id === 'all') {
+            return '<button type="button" data-action="route-mode" data-id="all" class="' + base +
+              (on ? 'bg-navy text-white border-navy shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50') + '">' + it.label + '</button>';
+          }
+          if (it.id === 'off') {
+            return '<button type="button" data-action="route-mode" data-id="off" class="' + base +
+              (on ? 'bg-slate-700 text-white border-slate-700 shadow-sm' : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50') + '">⏹ ' + it.label + '</button>';
+          }
+          const style = on
+            ? 'background:' + it.color + ';border-color:' + it.color + ';'
+            : 'border-color:' + it.color + '80;color:' + it.color + ';background:#fff;';
+          return '<button type="button" data-action="route-mode" data-id="' + it.id + '" style="' + style + '" class="' + base + (on ? 'text-white shadow-sm' : 'hover:bg-slate-50') + '">' +
+            '<span class="w-2 h-2 rounded-full" style="background:' + (on ? '#fff' : it.color) + '"></span>' + it.label + '</button>';
+        }).join('');
+      }
+
+      function renderRoutes() {
+        if (!map || !window.L || !routeLayer) return;
+        const L = window.L;
+        routeLayer.clearLayers();
+        if (routeBadgeLayer) routeBadgeLayer.clearLayers();
+        if (activeRoute === 'off') { renderRouteInfo(); return; }
+        const focusId = activeRoute === 'all' ? null : activeRoute;
+
+        DAY_ROUTES.forEach((day) => {
+          const pts = dayStops(day);
+          if (pts.length < 2) return;
+          const color = DAY_ROUTE_COLORS[day.id] || '#0f172a';
+          const isFocus = focusId === day.id;
+          const dim = focusId && !isFocus;
+          const dist = dayRouteDistance(day);
+          const line = L.polyline(pts.map((p) => p.coords), {
+            color: color,
+            weight: isFocus ? 6 : dim ? 2.5 : 3.5,
+            opacity: dim ? 0.22 : 0.9,
+            dashArray: dim ? '4,8' : null,
+            lineCap: 'round', lineJoin: 'round',
+          }).addTo(routeLayer);
+          line.bindPopup(routePopupHtml(day, pts, dist));
+          line.bindTooltip(day.label + ' 동선 · ' + pts.length + '곳 · 직선 ' + fmtDist(dist), { sticky: true });
+
+          if (isFocus) {
+            pts.forEach((p, i) => {
+              L.marker(p.coords, {
+                icon: L.divIcon({
+                  className: 'custom-pin',
+                  html: '<div class="route-step" style="--rc:' + color + '">' + (i + 1) + '</div>',
+                  iconSize: [22, 22], iconAnchor: [11, 11],
+                }),
+                zIndexOffset: 650,
+              }).bindTooltip((i + 1) + '. ' + p.label + (p.t ? ' · ' + p.t : ''), { direction: 'top', offset: [0, -12] }).addTo(routeBadgeLayer);
+            });
+          }
+        });
+        renderRouteInfo();
+      }
+
+      function fitDayRoute(mode) {
+        if (!map || !window.L) return;
+        const pts = routeCoordsFor(mode);
+        if (!pts.length) return;
+        const spanKm = Math.max.apply(null, pts.map((p) => haversineM(pts[0], p))) / 1000;
+        map.fitBounds(window.L.latLngBounds(pts), { padding: [36, 36], maxZoom: spanKm > 30 ? 12 : spanKm > 8 ? 13 : 15 });
+      }
+
+      function setRoute(mode, doFit) {
+        activeRoute = mode === 'all' || mode === 'off' || DAY_ROUTE_COLORS[mode] ? mode : 'all';
+        renderRoutes();
+        renderRouteChips();
+        if (doFit) fitDayRoute(activeRoute);
       }
 
       // =========================================================
@@ -1550,46 +1870,58 @@
           { id: 'day3', label: 'Day 3 (12/21)' },
           { id: 'day4', label: 'Day 4 (12/22 비에이)' },
           { id: 'day5', label: 'Day 5 (12/23)' },
-          { id: 'restaurants', label: '🍽️ 맛집 후보 (' + RESTAURANTS.length + ')' },
         ];
         wrap.innerHTML = tabs.map((t) => {
           const on = activeTab === t.id;
-          let cls = on ? 'bg-navy text-white border-navy shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
-          if (t.id === 'day4' && !on) cls = 'bg-violet-50 text-violet-800 border-violet-200 hover:bg-violet-100';
-          if (t.id === 'day4' && on) cls = 'bg-violet-600 text-white border-violet-600 shadow-sm';
-          if (t.id === 'restaurants' && !on) cls = 'bg-amber-50 text-amber-800 border-amber-300 hover:bg-amber-100';
-          if (t.id === 'restaurants' && on) cls = 'bg-warmGold text-white border-warmGold shadow-sm';
-          return '<button type="button" data-action="set-tab" data-id="' + t.id + '" class="shrink-0 px-4 py-2 rounded-xl text-sm font-bold border transition cursor-pointer ' + cls + '">' + t.label + '</button>';
+          const color = DAY_ROUTE_COLORS[t.id];
+          let cls = 'shrink-0 px-4 py-2 rounded-xl text-sm font-bold border transition cursor-pointer ';
+          let style = '';
+          if (!color) {
+            cls += on ? 'bg-navy text-white border-navy shadow-sm' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+          } else {
+            style = on ? 'background:' + color + ';border-color:' + color + ';' : 'border-color:' + color + '66;';
+            cls += on ? 'text-white shadow-sm' : 'bg-white text-slate-700 hover:bg-slate-50';
+          }
+          const dot = color
+            ? '<span class="inline-block w-2 h-2 rounded-full mr-1 align-middle" style="background:' + (on ? '#fff' : color) + '"></span>'
+            : '';
+          return '<button type="button" data-action="set-tab" data-id="' + t.id + '"' +
+            (style ? ' style="' + style + '"' : '') +
+            ' class="' + cls + '">' + dot + t.label + '</button>';
         }).join('');
       }
+
+      const PAGE_TAB_ACCENT = {
+        map: 'bg-navy border-navy',
+        food: 'bg-warmGold border-warmGold',
+        shop: 'bg-fuchsia-600 border-fuchsia-600',
+        gym: 'bg-lime-600 border-lime-600',
+        train: 'bg-ice border-ice',
+        flight: 'bg-sky-700 border-sky-700',
+        check: 'bg-nearEmerald border-nearEmerald',
+      };
+      const PAGE_TAB_BASE = 'page-tab-btn flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-1.5 px-1.5 sm:px-3 py-2 sm:py-2.5 rounded-xl text-[11px] sm:text-sm font-extrabold border transition cursor-pointer whitespace-nowrap w-full ';
 
       function renderPageTabs() {
         document.querySelectorAll('[data-page-tab]').forEach((btn) => {
           const id = btn.getAttribute('data-id');
           const on = id === activePage;
           btn.setAttribute('aria-selected', on ? 'true' : 'false');
-          btn.classList.toggle('bg-navy', on && id === 'trip');
-          btn.classList.toggle('border-navy', on && id === 'trip');
-          btn.classList.toggle('bg-ice', on && id === 'train');
-          btn.classList.toggle('border-ice', on && id === 'train');
-          btn.classList.toggle('text-white', on);
-          btn.classList.toggle('shadow-md', on);
-          btn.classList.toggle('bg-slate-100', !on);
-          btn.classList.toggle('text-slate-600', !on);
-          btn.classList.toggle('border-slate-200', !on);
-          btn.classList.toggle('hover:bg-slate-200', !on);
+          btn.className = PAGE_TAB_BASE + (on
+            ? 'text-white shadow-md ' + (PAGE_TAB_ACCENT[id] || 'bg-navy border-navy')
+            : 'bg-slate-100 text-slate-600 border-slate-200 hover:bg-slate-200');
         });
       }
 
-      function setPage(page) {
-        if (page !== 'trip' && page !== 'train') return;
+      function setPage(page, keepScroll) {
+        if (PAGES.indexOf(page) === -1) return;
         activePage = page;
         document.querySelectorAll('[data-page-group]').forEach((el) => {
           el.classList.toggle('hidden', el.getAttribute('data-page-group') !== page);
         });
         renderPageTabs();
-        try { window.scrollTo(0, 0); } catch (e) {}
-        if (page === 'trip' && map) {
+        if (!keepScroll) { try { window.scrollTo(0, 0); } catch (e) {} }
+        if (page === 'map' && map) {
           requestAnimationFrame(function () { if (map) map.invalidateSize(); });
           setTimeout(function () { if (map) map.invalidateSize(); }, 200);
         }
@@ -1637,13 +1969,6 @@
       function renderTimeline() {
         const list = document.getElementById('itinerary-list');
         if (!list) return;
-        const tlSec = document.getElementById('timeline-section');
-        const fdSec = document.getElementById('restaurants-section');
-        if (tlSec && fdSec) {
-          if (activeTab === 'restaurants') { tlSec.classList.add('hidden'); fdSec.classList.remove('hidden'); }
-          else { tlSec.classList.remove('hidden'); fdSec.classList.remove('hidden'); }
-        }
-
         list.innerHTML = DAYS.map((day) => {
           const hide = activeTab !== 'all' && activeTab !== day.id;
           const userEvs = (state.customEvents || []).filter((e) => e.day === day.id && !isDupeOfFixed(day, e));
@@ -1717,6 +2042,7 @@
             '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold border ' + day.stayCls + '">🏨 ' + esc(day.stay) + '</span>',
             '</div>',
             '<div class="no-print flex flex-wrap items-center gap-2">',
+            '<button type="button" data-action="day-route" data-id="' + day.id + '" class="px-3 py-1.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold cursor-pointer">🧭 이날 동선 지도로</button>',
             day.tourUrl ? '<a href="' + day.tourUrl + '" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-navy text-sky-200 text-xs font-bold">마이리얼트립 ↗</a>' : '',
             '<button type="button" data-action="add-event" data-id="' + day.id + '" class="px-3 py-1.5 rounded-xl bg-ice hover:bg-sky-700 text-white text-xs font-bold cursor-pointer">+ 일정 추가</button>',
             '</div></div>',
@@ -1992,7 +2318,17 @@
         }
 
         if (act === 'map-view') {
-          fitMapView(id);
+          withMap(function () { fitMapView(id); });
+          return;
+        }
+        if (act === 'route-mode') {
+          setRoute(id, id !== 'off');
+          if (id === 'off') renderRouteInfo();
+          return;
+        }
+        if (act === 'day-route') {
+          setRoute(id, false);
+          withMap(function () { fitDayRoute(id); });
           return;
         }
         if (act === 'toggle-circles') {
@@ -2013,46 +2349,50 @@
         }
         if (act === 'focus-stay') {
           const s = STAYS.find((x) => x.id === id);
-          if (s && map) {
-            document.getElementById('map-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            map.flyTo(s.coords, s.zoom, { duration: 0.7 });
-            setTimeout(() => { if (stayMarkers[s.id]) stayMarkers[s.id].openPopup(); }, 400);
+          if (s) {
+            withMap(function () {
+              map.flyTo(s.coords, s.zoom, { duration: 0.7 });
+              setTimeout(() => { if (stayMarkers[s.id]) stayMarkers[s.id].openPopup(); }, 450);
+            });
           }
           return;
         }
         if (act === 'locate-shop') {
           const s = SHOPPING.find((x) => x.id === id);
-          if (s && map) {
+          if (s) {
             mapFilter = 'shopping';
             refreshMapMarkers();
             renderMapChips();
-            document.getElementById('map-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            map.flyTo(s.coords, 17, { duration: 0.7 });
-            setTimeout(() => { if (shopMarkers[s.id]) shopMarkers[s.id].openPopup(); }, 400);
+            withMap(function () {
+              map.flyTo(s.coords, 17, { duration: 0.7 });
+              setTimeout(() => { if (shopMarkers[s.id]) shopMarkers[s.id].openPopup(); }, 450);
+            });
           }
           return;
         }
         if (act === 'locate-food') {
           const r = RESTAURANTS.find((x) => x.id === id);
-          if (r && map) {
+          if (r) {
             mapFilter = 'all';
             refreshMapMarkers();
             renderMapChips();
-            document.getElementById('map-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            map.flyTo(r.coords, 16, { duration: 0.7 });
-            setTimeout(() => { if (foodMarkers[r.id]) foodMarkers[r.id].openPopup(); }, 400);
+            withMap(function () {
+              map.flyTo(r.coords, 16, { duration: 0.7 });
+              setTimeout(() => { if (foodMarkers[r.id]) foodMarkers[r.id].openPopup(); }, 450);
+            });
           }
           return;
         }
         if (act === 'locate-gym') {
           const g = GYMS.find((x) => x.id === id);
-          if (g && map) {
+          if (g) {
             mapFilter = 'gym';
             refreshMapMarkers();
             renderMapChips();
-            document.getElementById('map-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
-            map.flyTo(g.coords, 17, { duration: 0.7 });
-            setTimeout(() => { if (gymMarkers[g.id]) gymMarkers[g.id].openPopup(); }, 400);
+            withMap(function () {
+              map.flyTo(g.coords, 17, { duration: 0.7 });
+              setTimeout(() => { if (gymMarkers[g.id]) gymMarkers[g.id].openPopup(); }, 450);
+            });
           }
           return;
         }
@@ -2064,6 +2404,7 @@
           activeTab = id;
           renderTabs();
           renderTimeline();
+          setRoute(id === 'all' ? 'all' : id, true);
           if (map) setTimeout(() => map.invalidateSize(), 150);
           return;
         }
@@ -2293,6 +2634,7 @@
         renderMapChips();
         renderTabs();
         renderPageTabs();
+        renderRouteChips();
         renderFoodPills();
         syncCounts();
         renderDynamic();
