@@ -57,6 +57,9 @@
     .food-tag-res { margin-top: 2px; background: linear-gradient(135deg,#e11d48,#be123c); color: #fef3c7; font-size: 9px; font-weight: 800; padding: 1px 6px; border-radius: 9999px; border: 1.5px solid #fbbf24; white-space: nowrap; }
     .food-pin.shop-pin .food-dot { box-shadow: 0 0 0 3px #f0abfc, 0 5px 12px rgba(192,38,211,.4); }
     .shop-step { margin-top: 2px; background: #c026d3; color: #fff; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 9999px; border: 1.5px solid #fff; white-space: nowrap; }
+    .food-pin.gym-pin .food-dot { box-shadow: 0 0 0 3px #a3e635, 0 5px 12px rgba(101,163,13,.45); }
+    .gym-tag { margin-top: 2px; background: #4d7c0f; color: #f7fee7; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 9999px; border: 1.5px solid #fff; white-space: nowrap; }
+    .gym-tag.is-member { background: #64748b; }
 
     .leaflet-popup-content-wrapper { border-radius: 14px !important; box-shadow: 0 12px 28px rgba(15,23,42,.2) !important; padding: 0 !important; }
     .leaflet-popup-content { margin: 12px 14px !important; font-family: 'Noto Sans KR', sans-serif !important; }
@@ -187,10 +190,10 @@
         <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           <div>
             <h2 class="text-lg sm:text-xl font-extrabold flex flex-wrap items-center gap-2">
-              <span>🗺️</span> 숙소 · 맛집 · 쇼핑 통합 지도
-              <span id="map-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-iceSoft text-ice">숙소 3 · 맛집 40 · 쇼핑 7</span>
+              <span>🗺️</span> 숙소 · 맛집 · 쇼핑 · 헬스장 통합 지도
+              <span id="map-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-iceSoft text-ice">숙소 3 · 맛집 40 · 쇼핑 7 · 헬스장 7</span>
             </h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">숙소(🏨1~3), 예약확정(★), 숙소 750m 검증 맛집(에메랄드 링), 쇼핑 스팟(🛍️) 및 전체 후보를 한눈에 확인합니다.</p>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">숙소(🏨1~3), 예약확정(★), 숙소 750m 검증 맛집(에메랄드 링), 쇼핑 스팟(🛍️), 숙소 근처 헬스장(💪) 및 전체 후보를 한눈에 확인합니다.</p>
           </div>
           <div class="no-print flex flex-wrap items-center gap-1.5">
             <button type="button" data-action="map-view" data-id="downtown" class="map-view-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-navy text-white cursor-pointer">시내·맛집 확대</button>
@@ -198,6 +201,7 @@
             <button type="button" data-action="map-view" data-id="all" class="map-view-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">전체 보기</button>
             <button type="button" data-action="map-view" data-id="stays" class="map-view-btn px-3 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer">숙소만 보기</button>
             <button type="button" data-action="map-view" data-id="shopping" class="map-view-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-fuchsia-50 text-fuchsia-800 border border-fuchsia-200 hover:bg-fuchsia-100 cursor-pointer">🛍️ 쇼핑만 보기</button>
+            <button type="button" data-action="map-view" data-id="gym" class="map-view-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-lime-50 text-lime-800 border border-lime-200 hover:bg-lime-100 cursor-pointer">💪 헬스장만 보기</button>
             <button type="button" data-action="toggle-circles" id="btn-circles" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-nearEmerald text-white cursor-pointer">⭕ 750m 원 ON</button>
           </div>
         </div>
@@ -247,6 +251,29 @@
       <div id="shop-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
       <p class="text-[11px] text-slate-500 leading-relaxed">
         💳 쿠폰·면세 안내: 다이마루 5% 게스트 쿠폰은 1회 3,000엔 이상 결제 시 사용 가능하며 식품·특가품·시계·일부 럭셔리 브랜드는 대상에서 빠집니다. 파르코·미츠코시·스텔라 플레이스는 백화점 5% 쿠폰 대상이 아니고, 브랜드별 면세(Tax Free)는 매장에서 바로 처리됩니다.
+      </p>
+    </section>
+
+    <!-- 3-3. GYMS NEAR STAYS -->
+    <section id="gym-section" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 space-y-4 print-avoid">
+      <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-3 pb-4 border-b border-slate-100">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold flex flex-wrap items-center gap-2">
+            <span>💪</span> 숙소 근처 헬스장 7곳
+            <span id="gym-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-lime-100 text-lime-800">일일권 4 · 공공 1 · 회원제 2</span>
+          </h2>
+          <p class="text-xs text-slate-500 mt-1">공식 홈페이지·구글맵 2026-12-18 확인 · 거리는 Google Maps 도보 경로 기준 · 확인 안 된 항목은 "확인 필요"로 표시했습니다.</p>
+          <p class="text-xs text-lime-900 bg-lime-50 border border-lime-200 rounded-lg px-3 py-1.5 mt-1.5 font-semibold leading-relaxed">
+            🧭 한 줄 결론: 1박(W14)은 <strong>POWERHOUSE GYM</strong>(도보 11분 · 2,800엔 · 실내화 대여) → 3~4박(Hal)은 <strong>에니타임 야마하나</strong>(도보 12분 · 2,500엔/2시간). 사우나까지 원하면 <strong>골드짐 오도리</strong>(3,740엔/5시간). 돈 아끼고 신분증 걱정 없이 가려면 <strong>나카지마 체육센터</strong>(430엔 · 현금 · 실내화 지참).
+          </p>
+        </div>
+        <div class="no-print flex flex-wrap items-center gap-1.5">
+          <button type="button" data-action="map-view" data-id="gym" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-lime-600 text-white hover:bg-lime-700 cursor-pointer">💪 지도에서 보기</button>
+        </div>
+      </div>
+      <div id="gym-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      <p class="text-[11px] text-slate-600 leading-relaxed bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+        ⚠️ 일본 헬스장 공통 주의: ① 입구에서 <strong>실내 운동화</strong>로 갈아신어야 합니다(겨울 부츠·샌들 불가). ② 수건은 대부분 대여(250엔~)이거나 지참입니다. ③ <strong>사진 있는 신분증(여권)</strong>을 챙기세요. ④ 에니타임 비지터는 "현주소가 적힌 본인확인서류"를 요구해 <strong>여권만으로 되는지 확인 필요</strong>합니다. ⑤ 골드짐은 입회 규정상 타투 금지입니다(비지터 적용 여부 확인 필요). ⑥ 24시간 회원제 짐(FIT PLACE24·FITNESS24·WELL AGING24)은 일일권이 없어 이번 5일 일정에는 맞지 않습니다 — W14 바로 앞 WELL AGING24(대통서17 · 도보 5분)도 회원제이고 무료 체험 1회만 가능합니다.
       </p>
     </section>
 
@@ -869,6 +896,17 @@
         { id: 's06', step: 7, name: '메가 돈키호테 타누키코지 본점', jp: 'メガドンキホーテ 札幌狸小路本店', coords: [43.0569601, 141.3525636], hours: '24시간 영업', coupon: false, couponTxt: '면세 O', tags: '과자 · 드링크 · 생활용품', memo: '타누키코지 본점. 과자·드링크·생활용품까지 한 번에 마무리하는 쇼핑 동선의 마지막 코스입니다.', tip: '밤늦게까지 열려 마지막 쇼핑에 최적. 신치토세 공항 가기 전 기념품 보충에도 좋아요.' },
       ];
 
+      // 헬스장 (이슈: 숙소 근처 헬스장 · 2026-12-18 공식 홈페이지·구글맵 확인 · 거리는 Google Maps 도보 경로 기준)
+      const GYMS = [
+        { id: 'g00', name: 'POWERHOUSE GYM 삿포로 재팬', jp: 'パワーハウスジム 札幌ジャパン', coords: [43.0578277, 141.3450464], addr: '주오구 미나미1조 니시8-9-2 BB18빌딩 6F', kind: 'daypass', kindTxt: '일일권 O', price: '비지터 1회 2,800엔', passTxt: '입회·예약 불필요 · 점포에서 결제', hours: '7:00~23:00 · 연중무휴 (스태프 11:00~18:00)', gear: '실내 운동화 무료 대여 · 샤워 없음', w14: '도보 11분 · 0.8km', hal: '도보 28분 · 2.0km', memo: '덤벨 2.5~50kg(2.5kg 단위), 머신 17종, 파워랙·스미스·벤치프레스·힙쓰러스트. 1박 숙소(W14)에서 가장 가까운 일일권 헬스장이고, 겨울에 부츠만 신고 가도 실내화를 빌려 줍니다. 샤워 시설은 없어 숙소에서 씻고 나오는 편이 낫습니다.', check: '결제 수단(카드 가능 여부) 공식 표기 없음', url: 'https://phg-sapporo-japan.com/', top: true },
+        { id: 'g01', name: '골드짐 삿포로오도리', jp: 'ゴールドジム札幌大通', coords: [43.0589881, 141.3511581], addr: '주오구 미나미1조 니시4-20 삿포로 에스원빌딩 B1·B2', kind: 'daypass', kindTxt: '일일권 O', price: '비지터 1회 3,740엔 (5시간)', passTxt: '신분증 필수 · 23:00~6:00은 회원 동반만', hours: '12/19(토) 24h · 12/20(일) ~22:00 · 12/21(월) 10:00~ · 12/22~23 24h', gear: '사진 있는 신분증 · 실내 운동화 · 타월 대여 250엔', w14: '도보 18분 · 1.3km', hal: '도보 35분 · 2.5km', memo: 'B2 프리웨이트(덤벨 90kg까지)와 B1 머신, 두 개 층. 실내욕조·드라이사우나·냉수욕이 있어 운동 후 사우나까지 하려면 여기가 사실상 유일합니다. 창구 접수는 월~토 10:00~22:00, 일·공휴일 10:00~20:00이라 비지터 결제도 이 시간 안에 해야 합니다.', check: '타투 있는 사람의 비지터 이용 가능 여부(입회 규정은 타투 금지)', url: 'https://ggym.jp/sapporo/', top: true },
+        { id: 'g02', name: '에니타임 피트니스 삿포로 야마하나점', jp: 'エニタイムフィットネス 札幌山鼻店', coords: [43.0448449, 141.342565], addr: '주오구 미나미11조 니시11-2-1 M34 삿포로 야마하나빌딩 2F', kind: 'daypass', kindTxt: '비지터 O', price: '비지터 1회 2,500엔 (2시간 기준)', passTxt: '스태프 시간 10:00~19:00 내만', hours: '24시간(회원) · 비지터는 10:00~19:00', gear: '현주소가 적힌 본인확인서류 · 운동복', w14: '도보 25분 · 1.8km', hal: '도보 12분 · 0.9km', memo: '3~4박 숙소(Hal)에서 가장 가까운 비지터 가능 짐. 회원은 24시간이지만 비지터는 2시간·스태프 시간 안에서만 쓸 수 있어 오전~저녁 사이에 다녀오는 일정이 맞습니다.', check: '여권만으로 비지터가 되는지(점포는 현주소 기재 서류를 요구 · 전화 011-206-1809)', url: 'https://www.anytimefitness.co.jp/syamahana/', top: true },
+        { id: 'g03', name: '에니타임 피트니스 삿포로오도리점', jp: 'エニタイムフィットネス札幌大通店', coords: [43.0585549, 141.3516188], addr: '주오구 미나미1조 니시4-5-1 삿포로 오테마치빌딩 2F', kind: 'daypass', kindTxt: '비지터 O', price: '비지터 1회 2,500엔 (최대 120분)', passTxt: '현금·카드 · 스태프 10:00~19:00 내만', hours: '24시간(회원) · 비지터는 10:00~19:00', gear: '현주소가 적힌 본인확인서류 · 운동복 · 실내 운동화', w14: '도보 19분 · 1.3km', hal: '도보 35분 · 2.5km', memo: '지하철 大通역 10번 출구·시덴 西4丁目에서 도보 2분. 개인 샤워실과 여성 전용 에어리어가 있습니다. 1박 숙소에서는 같은 값이면 POWERHOUSE(도보 11분)가 더 가깝습니다.', check: '여권만으로 비지터가 되는지(야마하나점과 같은 조건)', url: 'https://www.anytimefitness.co.jp/sapporoodori/', top: false },
+        { id: 'g04', name: '삿포로시 나카지마 체육센터', jp: '札幌市中島体育センター', coords: [43.0428785, 141.3551302], addr: '주오구 나카지마코엔 1-5 (지하철 幌平橋역 1번 출구 도보 5분)', kind: 'public', kindTxt: '공공 체육관', price: '개인 이용 430엔 (당일권)', passTxt: '예약 불필요 · 현금만 · 신분증·회원가입 없음', hours: '9:00~21:00 (오전 9:00~12:30 / 오후 13:00~17:00 / 야간 17:30~21:00)', gear: '실내화 직접 지참 필수 · 운동복 · 현금', w14: '도보 45분 · 3.2km', hal: '도보 33분 · 2.3km', memo: '러닝머신 6·업라이트바이크 4·리컴번트 5, 파워랙·스미스·벤치프레스·덤벨. 트레이닝실만 쓰면 입관~퇴관 1회 430엔으로 가장 쌉니다. 다만 프리웨이트·덤벨은 1회 20분마다 교대(2026-12-27까지, 2027-01-04부터 30분), 러닝머신 30분 제한. 여행 기간(12/21~23) 휴관 없음 — 휴관은 매월 4째 월요일(12/28)입니다.', check: '샤워실 일부 사용 불가 공지(2026-11-06)', url: 'https://www.sapporo-sport.jp/nakajima/', top: false },
+        { id: 'g05', name: 'FIT PLACE24 삿포로 야마하나', jp: 'FIT PLACE24 札幌山鼻', coords: [43.0475066, 141.3459097], addr: '주오구 미나미9조 니시9-3-5', kind: 'member', kindTxt: '회원제', price: '일일권 없음 · 월 3,278엔(1년 약정)', passTxt: '입회금 5,500엔 + 연 시설유지비 5,500엔', hours: '24시간 · 연중무휴', gear: '회원 등록(신분증·결제수단)', w14: '도보 26분 · 1.8km', hal: '도보 14분 · 1.0km', memo: '파워랙 8대, 덤벨 1~50kg, 구글 4.8(리뷰 584). 시설은 좋지만 5일 여행에는 회원 등록 비용이 아깝습니다.', check: '', url: 'https://fitplace.jp/gyms/sapporo-yamahana/', top: false },
+        { id: 'g06', name: 'FITNESS24 난4 이시야마도리', jp: 'FITNESS24 南4石山通', coords: [43.0541114, 141.3424496], addr: '주오구 미나미4조 니시10-1003-4 LAVITA410 1F', kind: 'member', kindTxt: '회원제', price: '일일권 없음 · 월 7,040엔', passTxt: '등록금 5,500엔', hours: '24시간 · 연중무휴 (스태프 평일 9:00~12:00·17:00~21:00, 수요일 없음)', gear: '회원 등록(신분증·결제수단)', w14: '도보 12분 · 0.8km', hal: '도보 20분 · 1.4km', memo: 'W14에서 도보 12분으로 가깝고 샤워실이 있지만 회원제입니다. 일일권이 없어 이번 일정에는 해당 없음.', check: '', url: 'https://www.fitness24.jp/gym/minami4/', top: false },
+      ];
+
       const BIEI_SUB = [
         { time: '07:30', text: '삿포로역 북광장 공중화장실 앞 미팅 (여행 한 그릇 깃발)' },
         { time: '07:50', text: '투어 정시 출발 (라이카 사진 촬영 포함)' },
@@ -962,6 +1000,8 @@
       let stayMarkers = {};
       let foodMarkers = {};
       let shopMarkers = {};
+      let gymLayer = null;
+      let gymMarkers = {};
       let showCircles = true;
       let mapFilter = 'all'; // all | reserved | near | cat key
 
@@ -1303,6 +1343,45 @@
               shopMarkers[s.id] = L.marker(s.coords, { icon, zIndexOffset: 500 }).bindPopup(popup);
             });
 
+            // Gyms near stays
+            gymLayer = L.layerGroup().addTo(map);
+            GYMS.forEach((g) => {
+              const isMember = g.kind === 'member';
+              const dotColor = isMember ? '#64748b' : g.kind === 'public' ? '#0284c7' : '#65a30d';
+              const icon = L.divIcon({
+                className: 'custom-pin',
+                html: '<div class="food-pin gym-pin"><div class="food-dot" style="background:' + dotColor + '">💪</div><span class="gym-tag' + (isMember ? ' is-member' : '') + '">' + esc(g.kindTxt) + '</span></div>',
+                iconSize: [42, 46], iconAnchor: [21, 16], popupAnchor: [0, -16],
+              });
+              const popup = [
+                '<div class="min-w-[250px] max-w-[290px]">',
+                '<div class="flex flex-wrap gap-1 mb-1">',
+                '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold text-white" style="background:' + dotColor + '">💪 ' + esc(g.kindTxt) + '</span>',
+                isMember
+                  ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200">일일권 없음</span>'
+                  : '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">관광객 이용 가능</span>',
+                '</div>',
+                '<h3 class="font-extrabold text-sm text-navy">' + esc(g.name) + '</h3>',
+                '<p class="text-[11px] text-slate-500">' + esc(g.jp) + '</p>',
+                '<p class="text-[11px] font-bold text-lime-700 mt-1">💰 ' + esc(g.price) + '</p>',
+                '<p class="text-[11px] text-slate-600 mt-0.5">🎫 ' + esc(g.passTxt) + '</p>',
+                '<p class="text-[11px] text-slate-600 mt-0.5">🕒 ' + esc(g.hours) + '</p>',
+                '<p class="text-[11px] text-slate-600 mt-0.5">🎒 ' + esc(g.gear) + '</p>',
+                '<p class="text-xs text-slate-700 bg-slate-50 p-2 rounded-lg mt-1.5 border border-slate-100">' + esc(g.memo) + '</p>',
+                g.check ? '<p class="text-[11px] text-warnRose font-bold mt-1">❓ 확인 필요: ' + esc(g.check) + '</p>' : '',
+                '<div class="grid grid-cols-2 gap-1.5 mt-2 text-[11px]">',
+                '<div class="bg-sky-50 px-2 py-1 rounded-lg">1박 W14: <strong>' + esc(g.w14) + '</strong></div>',
+                '<div class="bg-emerald-50 px-2 py-1 rounded-lg">3~4박 Hal: <strong>' + esc(g.hal) + '</strong></div>',
+                '</div>',
+                '<div class="flex gap-1.5 mt-2.5">',
+                '<a href="' + gmapUrl(g.name, g.coords) + '" target="_blank" rel="noopener noreferrer" class="flex-1 py-1.5 rounded-lg bg-navy text-white text-xs font-bold text-center">구글지도 ↗</a>',
+                '<a href="' + g.url + '" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2.5 rounded-lg bg-slate-100 text-navy text-xs font-bold">공식 ↗</a>',
+                '</div>',
+                '</div>',
+              ].join('');
+              gymMarkers[g.id] = L.marker(g.coords, { icon, zIndexOffset: 300 }).bindPopup(popup);
+            });
+
             refreshMapMarkers();
             fitMapView('downtown');
             const ov = document.getElementById('map-overlay');
@@ -1341,6 +1420,7 @@
             mapFilter === 'near' ? Boolean(r.isNear) :
             mapFilter === 'resvok' ? r.resv === 'ok' :
             mapFilter === 'shopping' ? false :
+            mapFilter === 'gym' ? false :
             r.cat === mapFilter;
           if (show && foodMarkers[r.id]) foodMarkers[r.id].addTo(foodLayer);
         });
@@ -1348,6 +1428,12 @@
           shopLayer.clearLayers();
           if (mapFilter === 'all' || mapFilter === 'shopping') {
             SHOPPING.forEach((s) => { if (shopMarkers[s.id]) shopMarkers[s.id].addTo(shopLayer); });
+          }
+        }
+        if (gymLayer) {
+          gymLayer.clearLayers();
+          if (mapFilter === 'all' || mapFilter === 'gym') {
+            GYMS.forEach((g) => { if (gymMarkers[g.id]) gymMarkers[g.id].addTo(gymLayer); });
           }
         }
       }
@@ -1369,10 +1455,15 @@
           refreshMapMarkers();
           renderMapChips();
           pts = [...SHOPPING.map((s) => s.coords), STAYS[0].coords];
+        } else if (mode === 'gym') {
+          mapFilter = 'gym';
+          refreshMapMarkers();
+          renderMapChips();
+          pts = [...GYMS.map((g) => g.coords), STAYS[0].coords, STAYS[2].coords];
         } else {
           pts = [...STAYS.map((s) => s.coords), ...RESTAURANTS.map((r) => r.coords)];
         }
-        if (pts.length) map.fitBounds(window.L.latLngBounds(pts), { padding: [40, 40], maxZoom: mode === 'nearby750' ? 15 : 14 });
+        if (pts.length) map.fitBounds(window.L.latLngBounds(pts), { padding: [40, 40], maxZoom: (mode === 'nearby750' || mode === 'gym') ? 15 : 14 });
       }
 
       // =========================================================
@@ -1428,12 +1519,13 @@
           { key: 'reserved', label: '⭐ 예약확정 (1)' },
           { key: 'near', label: '📍 750m 숙소인근 (7)' },
           { key: 'shopping', label: '🛍️ 쇼핑 (' + SHOPPING.length + ')' },
+          { key: 'gym', label: '💪 헬스장 (' + GYMS.length + ')' },
           ...Object.keys(CATS).map((k) => ({ key: k, label: CATS[k].icon + ' ' + CATS[k].label + ' (' + RESTAURANTS.filter((r) => r.cat === k).length + ')' })),
         ];
         wrap.innerHTML = items.map((it) => {
           const on = mapFilter === it.key;
           const cls = on
-            ? (it.key === 'reserved' ? 'bg-rose-600 text-amber-100 border-amber-300' : it.key === 'near' ? 'bg-nearEmerald text-white border-nearEmerald' : it.key === 'shopping' ? 'bg-fuchsia-600 text-white border-fuchsia-600' : it.key === 'resvok' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-navy text-white border-navy')
+            ? (it.key === 'reserved' ? 'bg-rose-600 text-amber-100 border-amber-300' : it.key === 'near' ? 'bg-nearEmerald text-white border-nearEmerald' : it.key === 'shopping' ? 'bg-fuchsia-600 text-white border-fuchsia-600' : it.key === 'gym' ? 'bg-lime-600 text-white border-lime-600' : it.key === 'resvok' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-navy text-white border-navy')
             : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
           return '<button type="button" data-action="map-filter" data-id="' + it.key + '" class="px-2.5 py-1 rounded-full text-xs font-bold border transition cursor-pointer ' + cls + '">' + it.label + '</button>';
         }).join('');
@@ -1658,6 +1750,47 @@
         if (badge) badge.textContent = SHOPPING.length + '곳';
       }
 
+      function renderGymCards() {
+        const wrap = document.getElementById('gym-grid');
+        if (!wrap) return;
+        wrap.innerHTML = GYMS.map((g) => {
+          const isMember = g.kind === 'member';
+          const tone = isMember ? 'border-slate-200 bg-slate-50/70' : g.top ? 'border-lime-300 bg-white ring-1 ring-lime-200' : 'border-slate-200 bg-white';
+          const kindCls = isMember ? 'bg-slate-100 text-slate-600 border-slate-200' : g.kind === 'public' ? 'bg-sky-100 text-sky-800 border-sky-200' : 'bg-lime-100 text-lime-800 border-lime-200';
+          const priceCls = isMember ? 'text-slate-400' : 'text-lime-700';
+          return [
+            '<div class="rounded-xl border ' + tone + ' p-4 shadow-sm flex flex-col justify-between gap-2.5">',
+            '<div>',
+            '<div class="flex flex-wrap items-center gap-1.5 mb-1.5">',
+            '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border ' + kindCls + '">💪 ' + esc(g.kindTxt) + '</span>',
+            g.top ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-400 text-navy">⭐ 추천</span>' : '',
+            isMember ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-slate-100 text-slate-600 border border-slate-200">일일권 없음</span>' : '',
+            '</div>',
+            '<h3 class="font-extrabold text-sm text-navy">' + esc(g.name) + '</h3>',
+            '<p class="text-[11px] text-slate-500 mt-0.5">' + esc(g.jp) + ' · ' + esc(g.addr) + '</p>',
+            '<p class="text-base font-extrabold ' + priceCls + ' mt-1.5">💰 ' + esc(g.price) + '</p>',
+            '<p class="text-[11px] text-slate-600 mt-0.5">🎫 ' + esc(g.passTxt) + '</p>',
+            '<p class="text-[11px] text-slate-600 mt-1">🕒 ' + esc(g.hours) + '</p>',
+            '<p class="text-[11px] text-slate-600 mt-0.5">🎒 ' + esc(g.gear) + '</p>',
+            '<p class="text-xs text-slate-600 mt-1.5 leading-relaxed">' + esc(g.memo) + '</p>',
+            g.check ? '<p class="text-[11px] text-warnRose font-bold bg-rose-50 border border-rose-200 rounded-lg px-2 py-1 mt-1.5">❓ 확인 필요: ' + esc(g.check) + '</p>' : '',
+            '<div class="grid grid-cols-2 gap-1.5 mt-2 text-[11px]">',
+            '<div class="bg-sky-50 px-2 py-1 rounded-lg">1박 W14: <strong>' + esc(g.w14) + '</strong></div>',
+            '<div class="bg-emerald-50 px-2 py-1 rounded-lg">3~4박 Hal: <strong>' + esc(g.hal) + '</strong></div>',
+            '</div>',
+            '</div>',
+            '<div class="no-print pt-2 border-t border-slate-100 flex flex-wrap items-center gap-1.5 text-[11px]">',
+            '<button type="button" data-action="locate-gym" data-id="' + g.id + '" class="px-2.5 py-1.5 rounded-lg bg-lime-50 text-lime-800 border border-lime-200 font-bold cursor-pointer">📍 지도</button>',
+            '<a href="' + gmapUrl(g.name, g.coords) + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-navy font-bold">구글지도 ↗</a>',
+            '<a href="' + g.url + '" target="_blank" rel="noopener noreferrer" class="ml-auto px-2.5 py-1.5 rounded-lg bg-lime-600 text-white font-bold">공식 사이트 ↗</a>',
+            '</div>',
+            '</div>',
+          ].join('');
+        }).join('');
+        const badge = document.getElementById('gym-count-badge');
+        if (badge) badge.textContent = '일일권 ' + GYMS.filter((g) => g.kind === 'daypass').length + ' · 공공 ' + GYMS.filter((g) => g.kind === 'public').length + ' · 회원제 ' + GYMS.filter((g) => g.kind === 'member').length;
+      }
+
       function renderFoodPills() {
         const wrap = document.getElementById('food-cat-pills');
         if (!wrap) return;
@@ -1765,7 +1898,7 @@
 
       function syncCounts() {
         const mapBadge = document.getElementById('map-count-badge');
-        if (mapBadge) mapBadge.textContent = '숙소 ' + STAYS.length + ' · 맛집 ' + RESTAURANTS.length + ' · 쇼핑 ' + SHOPPING.length;
+        if (mapBadge) mapBadge.textContent = '숙소 ' + STAYS.length + ' · 맛집 ' + RESTAURANTS.length + ' · 쇼핑 ' + SHOPPING.length + ' · 헬스장 ' + GYMS.length;
         const foodBadge = document.getElementById('food-count-badge');
         if (foodBadge) foodBadge.textContent = RESTAURANTS.length + '곳';
         const ok = RESTAURANTS.filter((r) => r.resv === 'ok').length;
@@ -1894,6 +2027,18 @@
             document.getElementById('map-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
             map.flyTo(r.coords, 16, { duration: 0.7 });
             setTimeout(() => { if (foodMarkers[r.id]) foodMarkers[r.id].openPopup(); }, 400);
+          }
+          return;
+        }
+        if (act === 'locate-gym') {
+          const g = GYMS.find((x) => x.id === id);
+          if (g && map) {
+            mapFilter = 'gym';
+            refreshMapMarkers();
+            renderMapChips();
+            document.getElementById('map-section').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            map.flyTo(g.coords, 17, { duration: 0.7 });
+            setTimeout(() => { if (gymMarkers[g.id]) gymMarkers[g.id].openPopup(); }, 400);
           }
           return;
         }
@@ -2130,6 +2275,7 @@
         renderAuthors();
         renderStayCards();
         renderShopCards();
+        renderGymCards();
         renderMapChips();
         renderTabs();
         renderPageTabs();
