@@ -1180,6 +1180,7 @@
       let gymMarkers = {};
       let routeLayer = null;
       let routeBadgeLayer = null;
+      let stayLineLayer = null;
       let stayLine = null;
       let activeDays = []; // [] = 전체 Day, otherwise subset of ['day1'..'day5'] = 📅 Day별 활성화
       let routeOff = false; // 동선 끄기
@@ -1427,9 +1428,10 @@
               }).addTo(circleLayer);
             });
 
-            // Stays + Route Line
+            // Stays + Route Line (숙소 핀은 Day 활성화에 따라 stayLayer를 비우고 다시 채우므로, 연결선은 별도 레이어에 둔다)
             stayLayer = L.layerGroup().addTo(map);
-            stayLine = L.polyline(STAYS.map((s) => s.coords), { color: '#0f172a', weight: 2.5, opacity: 0.65, dashArray: '7,8' }).addTo(map);
+            stayLineLayer = L.layerGroup().addTo(map);
+            stayLine = L.polyline(STAYS.map((s) => s.coords), { color: '#0f172a', weight: 2.5, opacity: 0.65, dashArray: '7,8' }).addTo(stayLineLayer);
 
             STAYS.forEach((s) => {
               const icon = L.divIcon({
@@ -1577,9 +1579,8 @@
             window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
           } catch (e) {
             console.error(e);
-            window.__mapInitError = (e && e.stack) ? e.stack : String(e);
             const ov = document.getElementById('map-overlay-text');
-            if (ov) ov.textContent = '지도 초기화 중 오류가 발생했습니다. (' + (e && e.message ? e.message : e) + ')';
+            if (ov) ov.textContent = '지도 초기화 중 오류가 발생했습니다.';
           }
         });
       }
