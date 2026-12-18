@@ -895,7 +895,12 @@
           fixed: [
             { fid: 'd3_bus', time: '10:30', range: '10:30~11:45', type: '교통', title: '🚌 쇼게쓰 그랜드 호텔 샌딩버스', desc: '10:30 호텔 출발 → 11:45 삿포로역 북쪽 출구 도착 (11:00 전 체크아웃 완료)' },
             { fid: 'd3_otaru', time: '11:50', range: '11:50~12:30', type: '후보', isCandidate: true, title: '🚆 [후보] 삿포로역 → 오타루역 이동 (JR 쾌속 에어포트)', desc: '가장 빠른 교통편: JR 쾌속 에어포트(快速エアポート) 약 32~34분 · 편도 800엔 (Suica/PASMO 바로 탑승, 지정석 u-Seat +800~1,000엔) · 11:45 샌딩버스 도착 후 삿포로역 코인라커에 짐 보관 뒤 탑승 추천 · 오타루역 바로 옆 삼각시장 점심 동선 최적 (요청: 준기)', mapId: 'r10' },
+            { fid: 'd3_lunch_ichiba', time: '12:30', range: '12:30', type: '식사', plan: true, title: '오타루이치바쇼쿠도 (小樽 市場食堂 / Otaru Ichiba Shokudo) - 카이센동', author: '석준' },
+            { fid: 'd3_cafe_nouvelle', time: '13:30', range: '13:30', type: '카페', plan: true, title: '누벨바그 르타오 쇼콜라티에 오타루본점', desc: '초콜릿 카페', author: '석준' },
+            { fid: 'd3_cafe_ltao', time: '14:00', range: '14:00', type: '카페', plan: true, title: '르타오 본점', author: '석준' },
             { fid: 'd3_in', time: '15:00', range: '15:00', type: '숙소', title: '3~4박 숙소 (호스트 Hal) 체크인', desc: '미나미 9조 니시 15초메 3-27' },
+            { fid: 'd3_lunch_keien', time: '15:30', range: '15:30', type: '식사', plan: true, title: '중화식당 케이엔 (桂苑)', desc: '앙카게 야키소바', author: '석준' },
+            { fid: 'd3_din_yabuhan', time: '19:00', range: '19:00', type: '식사', plan: true, title: '오타루 소바야 야부한', author: '석준' },
           ],
         },
         {
@@ -1489,7 +1494,30 @@
         if (type === '예약') return 'bg-rose-100 text-rose-800 border-rose-300';
         if (type === '투어') return 'bg-violet-100 text-violet-800 border-violet-200';
         if (type === '후보') return 'bg-amber-100 text-amber-800 border-amber-300';
+        if (type === '식사') return 'bg-orange-100 text-orange-800 border-orange-200';
+        if (type === '카페') return 'bg-rose-50 text-rose-800 border-rose-200';
         return 'bg-slate-100 text-slate-700 border-slate-200';
+      }
+
+      // 시트에 남아 있는 '석준'님이 추가한 일정 중, 이미 고정 일정에 반영된 항목은 중복 표시하지 않는다.
+      function normTitleKey(s) {
+        return String(s || '').toLowerCase().replace(/[^0-9a-z가-힣ぁ-ヿ一-鿿]/g, '');
+      }
+
+      function isDupeOfFixed(day, ev) {
+        const t = toMin(ev.time);
+        const b = normTitleKey(ev.title);
+        if (!b) return false;
+        return day.fixed.some((f) => {
+          if (toMin(f.time) !== t) return false;
+          const a = normTitleKey(f.title);
+          if (!a) return false;
+          if (a === b) return true;
+          const short = a.length <= b.length ? a : b;
+          const long = a.length <= b.length ? b : a;
+          if (short.length >= 6 && long.indexOf(short) !== -1) return true;
+          return a.length >= 5 && b.length >= 5 && a.slice(0, 5) === b.slice(0, 5);
+        });
       }
 
       function renderTimeline() {
@@ -1504,7 +1532,7 @@
 
         list.innerHTML = DAYS.map((day) => {
           const hide = activeTab !== 'all' && activeTab !== day.id;
-          const userEvs = (state.customEvents || []).filter((e) => e.day === day.id);
+          const userEvs = (state.customEvents || []).filter((e) => e.day === day.id && !isDupeOfFixed(day, e));
           const merged = [
             ...day.fixed.map((f, i) => ({ ...f, isFixed: true, ord: i })),
             ...userEvs.map((u, i) => ({ ...u, isFixed: false, ord: 100 + i })),
@@ -1530,10 +1558,11 @@
                 '<div class="sm:w-24 shrink-0 text-xs sm:text-sm font-extrabold tabular-nums ' + (it.type === '예약' ? 'text-rose-700' : it.isCandidate ? 'text-amber-800' : 'text-navy') + '">' + esc(it.range || it.time) + '</div>',
                 '<div class="flex-1 min-w-0">',
                 '<div class="flex flex-wrap items-center gap-1.5">',
-                '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ' + badgeStyle(it.type, true) + '">' + (it.isCandidate ? '후보·일정' : '확정·' + esc(it.type)) + '</span>',
+                '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold border ' + badgeStyle(it.type, true) + '">' + (it.isCandidate ? '후보·일정' : (it.plan ? '예정·' + esc(it.type) : '확정·' + esc(it.type))) + '</span>',
                 '<h4 class="font-extrabold text-sm sm:text-base">' + esc(it.title) + '</h4>',
+                it.author ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white text-slate-600 border border-slate-200">by ' + esc(it.author) + '</span>' : '',
                 '</div>',
-                '<p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">' + esc(it.desc) + '</p>',
+                it.desc ? '<p class="text-xs sm:text-sm text-slate-600 mt-1 leading-relaxed">' + esc(it.desc) + '</p>' : '',
                 it.mapId ? '<div class="no-print mt-2"><button type="button" data-action="locate-food" data-id="' + it.mapId + '" class="px-2.5 py-1 rounded-lg ' + (it.isCandidate ? 'bg-amber-600 hover:bg-amber-700' : 'bg-rose-600 hover:bg-rose-700') + ' text-white text-xs font-bold cursor-pointer">📍 지도에서 보기</button></div>' : '',
                 subHtml,
                 memo ? '<div class="mt-2 inline-block px-2.5 py-1 rounded-lg bg-iceSoft text-xs text-navy"><strong>📝 메모:</strong> ' + esc(memo) + '</div>' : '',
