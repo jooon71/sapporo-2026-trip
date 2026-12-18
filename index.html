@@ -2529,6 +2529,44 @@
               map.flyTo(r.coords, 16, { duration: 0.7 });
               setTimeout(() => { if (foodMarkers[r.id]) foodMarkers[r.id].openPopup(); }, 450);
             });
+            return;
+          }
+          // 일정 카드의 mapId는 맛집 외에 숙소·쇼핑·헬스장 핀도 가리킨다.
+          const s = SHOPPING.find((x) => x.id === id);
+          if (s) {
+            mapFilter = 'shopping';
+            activeDays = [];
+            refreshDayFilterUI(false);
+            refreshMapMarkers();
+            renderMapChips();
+            withMap(function () {
+              map.flyTo(s.coords, 17, { duration: 0.7 });
+              setTimeout(() => { if (shopMarkers[s.id]) shopMarkers[s.id].openPopup(); }, 450);
+            });
+            return;
+          }
+          const st = STAYS.find((x) => x.id === id);
+          if (st) {
+            mapFilter = 'all';
+            activeDays = [];
+            refreshDayFilterUI(false);
+            withMap(function () {
+              map.flyTo(st.coords, 15, { duration: 0.7 });
+              setTimeout(() => { if (stayMarkers[st.id]) stayMarkers[st.id].openPopup(); }, 450);
+            });
+            return;
+          }
+          const g = GYMS.find((x) => x.id === id);
+          if (g) {
+            mapFilter = 'gym';
+            activeDays = [];
+            refreshDayFilterUI(false);
+            refreshMapMarkers();
+            renderMapChips();
+            withMap(function () {
+              map.flyTo(g.coords, 17, { duration: 0.7 });
+              setTimeout(() => { if (gymMarkers[g.id]) gymMarkers[g.id].openPopup(); }, 450);
+            });
           }
           return;
         }
