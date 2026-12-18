@@ -188,7 +188,7 @@
           <div>
             <h2 class="text-lg sm:text-xl font-extrabold flex flex-wrap items-center gap-2">
               <span>🗺️</span> 숙소 · 맛집 · 쇼핑 통합 지도
-              <span id="map-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-iceSoft text-ice">숙소 3 · 맛집 35 · 쇼핑 7</span>
+              <span id="map-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-iceSoft text-ice">숙소 3 · 맛집 40 · 쇼핑 7</span>
             </h2>
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">숙소(🏨1~3), 예약확정(★), 숙소 750m 검증 맛집(에메랄드 링), 쇼핑 스팟(🛍️) 및 전체 후보를 한눈에 확인합니다.</p>
           </div>
@@ -278,10 +278,10 @@
           <div>
             <h2 class="text-xl sm:text-2xl font-extrabold flex flex-wrap items-center gap-2">
               <span>🍽️</span> 삿포로 맛집 후보 리스트
-              <span id="food-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">35곳</span>
+              <span id="food-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">40곳</span>
             </h2>
             <p class="text-xs text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1 mt-1.5 inline-block font-semibold">
-              ⭐ 구글 3.9+ &amp; 타베로그 3.4+ 교집합 명물 + 숙소 750m 이내 7곳 + 12/19 예약확정 1곳
+              ⭐ 구글 3.9+ &amp; 타베로그 3.4+ 교집합 명물 + 숙소 750m 이내 7곳 + 12/19 예약확정 1곳 + Day 3 오타루 5곳
             </p>
             <p id="food-resv-summary" class="text-[11px] text-slate-600 mt-1.5"></p>
           </div>
@@ -800,6 +800,8 @@
         ramen: { label: '라멘', icon: '🍜', color: '#dc2626', badge: 'bg-red-50 text-red-800 border-red-200' },
         jingisukan: { label: '징기스칸', icon: '🐑', color: '#7c3aed', badge: 'bg-violet-50 text-violet-800 border-violet-200' },
         sushi: { label: '초밥', icon: '🍣', color: '#0d9488', badge: 'bg-teal-50 text-teal-800 border-teal-200' },
+        cafe: { label: '카페·디저트', icon: '🍰', color: '#db2777', badge: 'bg-pink-50 text-pink-800 border-pink-200' },
+        soba: { label: '소바·중화', icon: '🥢', color: '#92400e', badge: 'bg-amber-50 text-amber-900 border-amber-200' },
         etc: { label: '기타·이자카야', icon: '🍻', color: '#475569', badge: 'bg-slate-100 text-slate-700 border-slate-200' },
       };
 
@@ -847,6 +849,12 @@
         { id: 'r32', name: '함바그 토시 (Toshi)', cat: 'etc', coords: [43.0570, 141.3508], rating: '구글 4.3 · 타베로그 3.6+', closed: '월 휴무 주의', warn: true, memo: '구운 채소 샐러드와 수제 함바그.', resv: 'ok', resvTxt: '예약 가능 · 오픈 시간만(11:00/17:30)', waitTxt: '그 외 선착순 발권 · 45분 대기 사례', downtown: true },
         { id: 'r33', name: '마루하치 뽀빠이', cat: 'etc', coords: [43.0545, 141.3525], rating: '구글 4.1 · 타베로그 3.4+', closed: '영업/이전 확인주의', warn: true, memo: '야키토리 후보. 방문 전 영업 여부 반드시 확인.', resv: 'unknown', resvTxt: '타베로그 掲載保留(영업 확인 필요)', waitTxt: '정보 없음', downtown: true },
         { id: 'r34', name: '잇핀 스텔라플레이스점', cat: 'etc', coords: [43.0685, 141.3512], rating: '구글 4.2 · 타베로그 3.5+', closed: '삿포로역 6층', warn: false, memo: '오비히로식 숯불 돼지고기 덮밥(부타동).', resv: 'no', resvTxt: '예약 불가', waitTxt: '정보 없음', downtown: true },
+        // 오타루 Day 3 5곳 (12/21 월 고정 일정 · 좌표·영업시간 2026-12-18 확인)
+        { id: 'r35', name: '오타루이치바쇼쿠도 (小樽 市場食堂)', cat: 'kaisen', coords: [43.1984438, 140.9939062], rating: '구글 4.2 (리뷰 226) · 타베로그 3.27', closed: '10:30~14:30 · 불정휴 · 12/21(월) 영업', warn: false, memo: 'Day 3 점심 12:30. 오타루역 도보 약 2분(약 146m), 小樽市稲穂3-10-16. 카이센동. 전화 090-6219-4189. 카드 불가 · 전자머니/QR 결제 가능.', resv: 'no', resvTxt: '예약 불가(타베로그)', waitTxt: '정보 없음 (타베로그 후기상 삼각시장대 혼잡 언급)', downtown: false },
+        { id: 'r36', name: '누벨바그 르타오 쇼콜라티에 오타루본점', cat: 'cafe', coords: [43.1929541, 141.0066674], rating: '구글 4.3 (리뷰 375) · 타베로그 3.15', closed: '09:00~18:00 · 무휴 · 12/21(월) 영업', warn: false, memo: 'Day 3 카페 13:30. 초콜릿 카페·스위츠. 小樽市堺町4-19. 전화 0134-31-4511. 20석. 르타오 본점(堺町7-16)에서 도보 약 1분.', resv: 'no', resvTxt: '예약 불가(타베로그)', waitTxt: '정보 없음', downtown: false },
+        { id: 'r37', name: '르타오 본점 (LeTAO 本店)', cat: 'cafe', coords: [43.191311, 141.007433], rating: '구글 4.3 (리뷰 4,031) · 타베로그 3.55', closed: '09:00~18:00 (카페 L.O. 17:30) · 무휴 · 12/21(월) 영업', warn: false, memo: 'Day 3 카페 14:00. 2F 카페(1인 1오더제) · 1F 매장. 小樽市堺町7-16. 전화 0120-314-521. 평일(12/21 월)만 매장 직접 전화 좌석 예약 가능(당일·토·일·공휴일 불가). 카페는 발권 후 호출 대기.', resv: 'ok', resvTxt: '평일만 좌석 예약 가능(매장 전화 · 당일·주말·공휴일 불가)', waitTxt: '낮 피크 20~99조 대기 사례(타베로그 2026 후기) · 평일 12:30 약 10분 사례', downtown: false },
+        { id: 'r38', name: '중화식당 케이엔 (桂苑)', cat: 'soba', coords: [43.1963646, 140.9968482], rating: '구글 4.0 (리뷰 1,321) · 타베로그 3.49', closed: '⚠️ 15:30 브레이크 가능성: 타베로그(11/30 갱신) 11:00~14:30 / 16:30~18:30, 수·목 휴무 · 구글·마이플 11:00~19:00, 목 휴무', warn: true, memo: 'Day 3 식사 15:30. 앙카게 야키소바(小樽 소울푸드). 小樽市稲穂2-16-14 도토리 상점가 아케이드 내. 전화 0134-23-8155. 12/21(월) 휴무는 아니지만 타베로그 최신 갱신이 14:30~16:30 브레이크·18:30 마감이라 15:30이 브레이크에 걸릴 수 있음 → 16:30 이후 방문 또는 당일 전화 확인 권장. 카드·전자머니 불가, QR 결제 가능.', resv: 'no', resvTxt: '예약 불가(타베로그)', waitTxt: '점심·낮 시간대 8명~줄 대기 사례(타베로그 2026 후기)', downtown: false },
+        { id: 'r39', name: '오타루 소바야 야부한 (小樽・蕎麦屋・籔半)', cat: 'soba', coords: [43.1965111, 140.9958366], rating: '구글 4.4 (리뷰 1,892) · 타베로그 3.63', closed: '11:15~14:30 / 17:00~20:00(L.O.) · 브레이크 14:30~17:00 · 화·수 휴무 · 12/21(월) 영업 · 소바 소진 시 접수 조기 종료', warn: true, memo: 'Day 3 저녁 19:00. 소바·사케. 小樽市稲穂2-19-14 시즈야도리. 전화 0134-33-1212 / 예약 0120-014-828. 19:00은 저녁 영업(17:00~20:00 L.O.) 내라 브레이크·마감에 걸리지 않지만, 소바가 소진되면 접수가 조기 종료돼 예약 권장(2024.8~ 좌석 예약 성인 1인 500엔·6명까지·주말/공휴일 런치 예약 불가).', resv: 'ok', resvTxt: '예약 가능(타베로그 · 좌석료 1인 500엔)', waitTxt: '혼잡 시 안내 지연(공식) · 소바 소진 시 조기 종료', downtown: false },
       ];
 
       // 쇼핑 스탬 (이춘 #4 — YouTube 쇼트 'J의 취향여행' 동선 기준 · 영업시간·좌표는 2026-12 확인)
@@ -895,12 +903,12 @@
           fixed: [
             { fid: 'd3_bus', time: '10:30', range: '10:30~11:45', type: '교통', title: '🚌 쇼게쓰 그랜드 호텔 샌딩버스', desc: '10:30 호텔 출발 → 11:45 삿포로역 북쪽 출구 도착 (11:00 전 체크아웃 완료)' },
             { fid: 'd3_otaru', time: '11:50', range: '11:50~12:30', type: '후보', isCandidate: true, title: '🚆 [후보] 삿포로역 → 오타루역 이동 (JR 쾌속 에어포트)', desc: '가장 빠른 교통편: JR 쾌속 에어포트(快速エアポート) 약 32~34분 · 편도 800엔 (Suica/PASMO 바로 탑승, 지정석 u-Seat +800~1,000엔) · 11:45 샌딩버스 도착 후 삿포로역 코인라커에 짐 보관 뒤 탑승 추천 · 오타루역 바로 옆 삼각시장 점심 동선 최적 (요청: 준기)', mapId: 'r10' },
-            { fid: 'd3_lunch_ichiba', time: '12:30', range: '12:30', type: '식사', plan: true, title: '오타루이치바쇼쿠도 (小樽 市場食堂 / Otaru Ichiba Shokudo) - 카이센동', author: '석준' },
-            { fid: 'd3_cafe_nouvelle', time: '13:30', range: '13:30', type: '카페', plan: true, title: '누벨바그 르타오 쇼콜라티에 오타루본점', desc: '초콜릿 카페', author: '석준' },
-            { fid: 'd3_cafe_ltao', time: '14:00', range: '14:00', type: '카페', plan: true, title: '르타오 본점', author: '석준' },
+            { fid: 'd3_lunch_ichiba', time: '12:30', range: '12:30', type: '식사', plan: true, title: '오타루이치바쇼쿠도 (小樽 市場食堂 / Otaru Ichiba Shokudo) - 카이센동', author: '석준', mapId: 'r35' },
+            { fid: 'd3_cafe_nouvelle', time: '13:30', range: '13:30', type: '카페', plan: true, title: '누벨바그 르타오 쇼콜라티에 오타루본점', desc: '초콜릿 카페', author: '석준', mapId: 'r36' },
+            { fid: 'd3_cafe_ltao', time: '14:00', range: '14:00', type: '카페', plan: true, title: '르타오 본점', author: '석준', mapId: 'r37' },
             { fid: 'd3_in', time: '15:00', range: '15:00', type: '숙소', title: '3~4박 숙소 (호스트 Hal) 체크인', desc: '미나미 9조 니시 15초메 3-27' },
-            { fid: 'd3_lunch_keien', time: '15:30', range: '15:30', type: '식사', plan: true, title: '중화식당 케이엔 (桂苑)', desc: '앙카게 야키소바', author: '석준' },
-            { fid: 'd3_din_yabuhan', time: '19:00', range: '19:00', type: '식사', plan: true, title: '오타루 소바야 야부한', author: '석준' },
+            { fid: 'd3_lunch_keien', time: '15:30', range: '15:30', type: '식사', plan: true, title: '중화식당 케이엔 (桂苑)', desc: '앙카게 야키소바 · ⚠️ 타베로그 최신 갱신 기준 14:30~16:30 브레이크 가능성(방문 전 전화 확인)', author: '석준', mapId: 'r38' },
+            { fid: 'd3_din_yabuhan', time: '19:00', range: '19:00', type: '식사', plan: true, title: '오타루 소바야 야부한', desc: '소바 소진 시 조기 접수 종료 주의 · 예약 권장', author: '석준', mapId: 'r39' },
           ],
         },
         {
