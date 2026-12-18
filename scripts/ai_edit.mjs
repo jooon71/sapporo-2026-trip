@@ -86,52 +86,105 @@ function buildUserPrompt(html, previousError) {
   return parts.join('\n\n');
 }
 
+// 일시적 서버/과부하 오류 — 같은 모델에서 짧게 재시도한 뒤 다음 모델로 폴백
+const RETRYABLE_STATUS = new Set([429, 500, 502, 503, 504]);
+const MAX_RETRY_PER_MODEL = Math.max(0, Number(process.env.GEMINI_MAX_RETRY ?? 2) || 0);
+const RETRY_BASE_MS = Math.max(0, Number(process.env.GEMINI_RETRY_BASE_MS ?? 1500) || 0);
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+function backoffMs(attempt) {
+  return RETRY_BASE_MS * Math.pow(2, attempt);
+}
+
+function retryAfterMs(res) {
+  const raw = res.headers?.get?.('retry-after');
+  if (!raw) return null;
+  const sec = Number(raw);
+  if (!Number.isFinite(sec) || sec < 0) return null;
+  return Math.min(sec * 1000, 20000);
+}
+
 async function callGemini(prompt) {
   let lastErr = null;
 
   for (const model of MODEL_CANDIDATES) {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`;
-    console.log(`Calling Gemini model: ${model}`);
 
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': API_KEY,
-      },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: {
-          temperature: 0.2,
-          responseMimeType: 'application/json',
-          responseSchema: RESPONSE_SCHEMA,
-        },
-      }),
-    });
+    for (let attempt = 0; attempt <= MAX_RETRY_PER_MODEL; attempt++) {
+      console.log(
+        `Calling Gemini model: ${model}` + (attempt > 0 ? ` (재시도 ${attempt}/${MAX_RETRY_PER_MODEL})` : '')
+      );
 
-    if (res.ok) {
-      const data = await res.json();
-      const text = data?.candidates?.[0]?.content?.parts
-        ?.map((p) => p.text || '')
-        .join('')
-        .trim();
-      if (!text) {
-        lastErr = new Error(`모델(${model})이 빈 응답을 반환했습니다.`);
-        continue;
+      let res;
+      try {
+        res = await fetch(endpoint, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': API_KEY,
+          },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: SYSTEM_INSTRUCTION }] },
+            contents: [{ role: 'user', parts: [{ text: prompt }] }],
+            generationConfig: {
+              temperature: 0.2,
+              responseMimeType: 'application/json',
+              responseSchema: RESPONSE_SCHEMA,
+            },
+          }),
+        });
+      } catch (netErr) {
+        lastErr = new Error(`Gemini 네트워크 오류 (${model}): ${netErr.message}`);
+        console.warn(lastErr.message);
+        if (attempt < MAX_RETRY_PER_MODEL) {
+          const wait = backoffMs(attempt);
+          console.warn(`${wait}ms 후 같은 모델로 재시도합니다.`);
+          await sleep(wait);
+          continue;
+        }
+        console.warn(`네트워크 재시도 소진 — 다음 모델로 폴백합니다.`);
+        break;
       }
-      return { model, rawText: text };
-    }
 
-    const errText = await res.text();
-    console.warn(`Model ${model} failed (${res.status}): ${errText.slice(0, 300)}`);
+      if (res.ok) {
+        const data = await res.json();
+        const text = data?.candidates?.[0]?.content?.parts
+          ?.map((p) => p.text || '')
+          .join('')
+          .trim();
+        if (!text) {
+          lastErr = new Error(`모델(${model})이 빈 응답을 반환했습니다.`);
+          console.warn(lastErr.message + ' 다음 모델로 폴백합니다.');
+          break;
+        }
+        return { model, rawText: text };
+      }
 
-    // Model not found / unsupported -> fallback to next candidate
-    if (res.status === 404 || res.status === 400) {
+      const errText = await res.text();
+      console.warn(`Model ${model} failed (${res.status}): ${errText.slice(0, 300)}`);
       lastErr = new Error(`Model ${model} error (${res.status}): ${errText.slice(0, 200)}`);
-      continue;
+
+      // Model not found / unsupported -> fallback to next candidate
+      if (res.status === 404 || res.status === 400) {
+        console.warn(`모델 ${model} 사용 불가(${res.status}) — 다음 모델로 폴백합니다.`);
+        break;
+      }
+
+      // 일시적 오류(503 과부하, 429 레이트리밋 등) -> 짧은 재시도 후 다음 모델로 폴백
+      if (RETRYABLE_STATUS.has(res.status)) {
+        if (attempt < MAX_RETRY_PER_MODEL) {
+          const wait = retryAfterMs(res) ?? backoffMs(attempt);
+          console.warn(`일시 오류(${res.status}) — ${wait}ms 후 같은 모델로 재시도합니다.`);
+          await sleep(wait);
+          continue;
+        }
+        console.warn(`일시 오류 재시도 소진(${res.status}) — 다음 모델로 폴백합니다.`);
+        break;
+      }
+
+      throw new Error(`Gemini API 호출 실패 (${model}, HTTP ${res.status}): ${errText.slice(0, 300)}`);
     }
-    throw new Error(`Gemini API 호출 실패 (${model}, HTTP ${res.status}): ${errText.slice(0, 300)}`);
   }
 
   throw lastErr || new Error('사용 가능한 Gemini 모델을 찾지 못했습니다.');
