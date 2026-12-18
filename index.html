@@ -191,9 +191,9 @@
           <div>
             <h2 class="text-lg sm:text-xl font-extrabold flex flex-wrap items-center gap-2">
               <span>🗺️</span> 숙소 · 맛집 · 쇼핑 · 헬스장 통합 지도
-              <span id="map-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-iceSoft text-ice">숙소 3 · 맛집 40 · 쇼핑 7 · 헬스장 7</span>
+              <span id="map-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-iceSoft text-ice">숙소 3 · 맛집 43 · 쇼핑 7 · 헬스장 7</span>
             </h2>
-            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">숙소(🏨1~3), 예약확정(★), 숙소 750m 검증 맛집(에메랄드 링), 쇼핑 스팟(🛍️), 숙소 근처 헬스장(💪) 및 전체 후보를 한눈에 확인합니다.</p>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">숙소(🏨1~3), 예약확정(★), 숙소 750m 검증 맛집(에메랄드 링), 쇼핑 스팟(🛍️), 숙소 근처 헬스장(💪), 시장·스팟(🏪) 및 전체 후보를 한눈에 확인합니다.</p>
           </div>
           <div class="no-print flex flex-wrap items-center gap-1.5">
             <button type="button" data-action="map-view" data-id="downtown" class="map-view-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-navy text-white cursor-pointer">시내·맛집 확대</button>
@@ -305,10 +305,10 @@
           <div>
             <h2 class="text-xl sm:text-2xl font-extrabold flex flex-wrap items-center gap-2">
               <span>🍽️</span> 삿포로 맛집 후보 리스트
-              <span id="food-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">40곳</span>
+              <span id="food-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">43곳</span>
             </h2>
             <p class="text-xs text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1 mt-1.5 inline-block font-semibold">
-              ⭐ 구글 3.9+ &amp; 타베로그 3.4+ 교집합 명물 + 숙소 750m 이내 7곳 + 12/19 예약확정 1곳 + Day 3 오타루 5곳
+              ⭐ 구글 3.9+ &amp; 타베로그 3.4+ 교집합 명물 + 숙소 750m 이내 7곳 + 12/19 예약확정 1곳 + Day 1·2 석준 픽 3곳(라멘 신겐·징기스칸 라무·타케에 스시) + 니조시장 + Day 3 오타루 5곳
             </p>
             <p id="food-resv-summary" class="text-[11px] text-slate-600 mt-1.5"></p>
           </div>
@@ -829,6 +829,7 @@
         sushi: { label: '초밥', icon: '🍣', color: '#0d9488', badge: 'bg-teal-50 text-teal-800 border-teal-200' },
         cafe: { label: '카페·디저트', icon: '🍰', color: '#db2777', badge: 'bg-pink-50 text-pink-800 border-pink-200' },
         soba: { label: '소바·중화', icon: '🥢', color: '#92400e', badge: 'bg-amber-50 text-amber-900 border-amber-200' },
+        market: { label: '시장·스팟', icon: '🏪', color: '#0e7490', badge: 'bg-cyan-50 text-cyan-800 border-cyan-200' },
         etc: { label: '기타·이자카야', icon: '🍻', color: '#475569', badge: 'bg-slate-100 text-slate-700 border-slate-200' },
       };
 
@@ -858,7 +859,7 @@
         { id: 'r17', name: '에비소바 이치켄 본점', cat: 'ramen', coords: [43.0488, 141.3516], rating: '구글 4.3 · 타베로그 3.7+', closed: '수 휴무 주의', warn: true, memo: '진한 새우 육수 라멘 본점.', resv: 'no', resvTxt: '예약 불가', waitTxt: '평일 약 20분 · 혼잡 시 최대 60분 사례', downtown: true },
         { id: 'r18', name: '에비소바 이치켄 신치토세 공항점', cat: 'ramen', coords: [42.7875, 141.6813], rating: '구글 4.2 · 타베로그 3.6+', closed: '출국 추천', warn: false, memo: '공항 3층 라멘도조. 12/23 출국 전 강추!', resv: 'no', resvTxt: '예약 불가', waitTxt: '16시 이전 2조 대기 · 개점 전 줄 사례', downtown: false },
         { id: 'r19', name: '멘야 유키카제 본점', cat: 'ramen', coords: [43.0518, 141.3521], rating: '구글 4.3 · 타베로그 3.6+', closed: '저녁·심야 전용', warn: false, memo: '진한 미소라멘. 스스키노 2차·해장 최적.', resv: 'no', resvTxt: '예약 불가', waitTxt: '야간 피크 40분 대기 사례', downtown: true },
-        { id: 'r20', name: '라멘 신겐 남6조점 (信玄)', cat: 'ramen', coords: [43.0527, 141.3471], rating: '구글 4.3 · 타베로그 3.7+', closed: '웨이팅 긴 편', warn: false, memo: '코쿠우마 미소라멘 & 볶음밥 명가.', resv: 'no', resvTxt: '예약 불가', waitTxt: '15시에도 밖 8명+안 10명 대기', downtown: true },
+        { id: 'r20', name: '라멘 신겐 남6조점 (らーめん信玄)', cat: 'ramen', coords: [43.0522777, 141.3475432], rating: '구글 4.1 (리뷰 7,753) · 타베로그 3.66 · 라멘 HOKKAIDO 백명점 2026', closed: '11:00~翌1:00 · 연중무휴 · 12/19(토) 영업', warn: true, memo: 'Day 1 점심 13:00. 코쿠우마(진한) 미소라멘 · 맛 6종 선택 · 카운터 13석. 南6条西8-8-2 그랑포름 1F, 시덴 東本願寺前 도보 2분 / 지하철 스스키노역 도보 10분(0.8km) / 삿포로역 도보 32분(2.2km) → 역에서 지하철 편이 낫습니다. 전화 011-530-5002. 현금·PayPay. 2026-04-19 화재 휴업 → 06-20 영업 재개(현재 정상).', resv: 'no', resvTxt: '예약 불가(타베로그)', waitTxt: '재개 후 개점 시 40명+ 줄(2026-08 후기) · 점심 30~60분 대기 각오', downtown: true },
         // 징기스칸 3곳
         { id: 'r21', name: '다루마 본점 (だるま)', cat: 'jingisukan', coords: [43.0543, 141.3531], rating: '구글 4.2 · 타베로그 3.6+', closed: '예약불가 · 웨이팅', warn: false, memo: '삿포로 대표 징기스칸 노포.', resv: 'no', resvTxt: '예약 불가(공식)', waitTxt: '19~21시 최혼잡(주말 1시간+) · 21시 전후·심야 덜 붐빔', downtown: true },
         { id: 'r22', name: '마사진 (징기스칸)', cat: 'jingisukan', coords: [43.0551, 141.3540], rating: '구글 4.2 · 타베로그 3.5+', closed: '예약 확인', warn: false, memo: '스스키노 인기 징기스칸 후보.', resv: 'ok', resvTxt: '예약 가능 · 17시 회만(리퀘스트)', waitTxt: '그 외 당일 줄서기 20~30분', downtown: true },
@@ -882,6 +883,10 @@
         { id: 'r37', name: '르타오 본점 (LeTAO 本店)', cat: 'cafe', coords: [43.191311, 141.007433], rating: '구글 4.3 (리뷰 4,031) · 타베로그 3.55', closed: '09:00~18:00 (카페 L.O. 17:30) · 무휴 · 12/21(월) 영업', warn: false, memo: 'Day 3 카페 14:00. 2F 카페(1인 1오더제) · 1F 매장. 小樽市堺町7-16. 전화 0120-314-521. 평일(12/21 월)만 매장 직접 전화 좌석 예약 가능(당일·토·일·공휴일 불가). 카페는 발권 후 호출 대기.', resv: 'ok', resvTxt: '평일만 좌석 예약 가능(매장 전화 · 당일·주말·공휴일 불가)', waitTxt: '낮 피크 20~99조 대기 사례(타베로그 2026 후기) · 평일 12:30 약 10분 사례', downtown: false },
         { id: 'r38', name: '중화식당 케이엔 (桂苑)', cat: 'soba', coords: [43.1963646, 140.9968482], rating: '구글 4.0 (리뷰 1,321) · 타베로그 3.49', closed: '15:30 브레이크 가능성: 타베로그(11/30 갱신) 11:00~14:30 / 16:30~18:30, 수·목 휴무 · 구글·마이플 11:00~19:00, 목 휴무', warn: true, memo: 'Day 3 식사 15:30. 앙카게 야키소바(小樽 소울푸드). 小樽市稲穂2-16-14 도토리 상점가 아케이드 내. 전화 0134-23-8155. 12/21(월) 휴무는 아니지만 타베로그 최신 갱신이 14:30~16:30 브레이크·18:30 마감이라 15:30이 브레이크에 걸릴 수 있음 → 16:30 이후 방문 또는 당일 전화 확인 권장. 카드·전자머니 불가, QR 결제 가능.', resv: 'no', resvTxt: '예약 불가(타베로그)', waitTxt: '점심·낮 시간대 8명~줄 대기 사례(타베로그 2026 후기)', downtown: false },
         { id: 'r39', name: '오타루 소바야 야부한 (小樽・蕎麦屋・籔半)', cat: 'soba', coords: [43.1965111, 140.9958366], rating: '구글 4.4 (리뷰 1,892) · 타베로그 3.63', closed: '11:15~14:30 / 17:00~20:00(L.O.) · 브레이크 14:30~17:00 · 화·수 휴무 · 12/21(월) 영업 · 소바 소진 시 접수 조기 종료', warn: true, memo: 'Day 3 저녁 19:00. 소바·사케. 小樽市稲穂2-19-14 시즈야도리. 전화 0134-33-1212 / 예약 0120-014-828. 19:00은 저녁 영업(17:00~20:00 L.O.) 내라 브레이크·마감에 걸리지 않지만, 소바가 소진되면 접수가 조기 종료돼 예약 권장(2024.8~ 좌석 예약 성인 1인 500엔·6명까지·주말/공휴일 런치 예약 불가).', resv: 'ok', resvTxt: '예약 가능(타베로그 · 좌석료 1인 500엔)', waitTxt: '혼잡 시 안내 지연(공식) · 소바 소진 시 조기 종료', downtown: false },
+        // Day 1·2 석준 님이 추가한 일정의 4곳 중 신규 3곳 (2026-12-18 Google Maps·타베로그·공식·핫페퍼 확인)
+        { id: 'r40', name: '징기스칸 라무 (ジンギスカン Ram)', cat: 'jingisukan', coords: [43.0520795, 141.3528412], rating: '구글 4.2 (리뷰 622)', closed: '월~토 17:00~22:30 · 일 휴무(일부 자료는 23:00 마감·불정휴 표기) · 12/19(토) 영업', warn: true, memo: 'Day 1 저녁 18:00 (석준 · 비밀이야 픽). 아이슬란드산 생램 840엔·홋카이도산 생램 1,365엔·람 특제 시오라멘 630엔. 南7条西4丁目2-7 라이트빌II(구 스가와라빌) 1F, 1F 20석·2F 22석(최대 24명). 전화 011-512-2277(16:00~). 카드 가능, 전자머니·QR 불가. 전 좌석 흡연 가능. 20:00 슈안 고다이 예약과 같은 블록 약 50m.', resv: 'unknown', resvTxt: '예약 문의 011-512-2277 (16:00~) · 핫페퍼 온라인 예약 폼은 확인 필요', waitTxt: '18:00 이른 저녁은 대기 적은 편(피크 19~21시) · 4인은 전화 예약 권장', downtown: true },
+        { id: 'r41', name: '니조시장 (二条市場)', cat: 'market', coords: [43.058299, 141.358446], rating: '구글 3.8 (리뷰 13,927)', closed: '매일 07:00~17:00 (상점별 상이) · 12/20(일) 영업', warn: false, memo: 'Day 2 오전 10:20 시장 산책 (석준). 조성천 동쪽 南3条東1~2丁目 골목시장. 해산물·과일·건어물 상점과 카이센동 식당(오이소 · 돈부리 차야 · 타케에 스시)이 모여 있습니다. 오이소·타케에 스시는 시장 안 별도 핀. W14에서 도보 29분(2.0km) / 차 13분 · 삿포로역 북광장까지 도보 20분(1.4km).', resv: 'no', resvTxt: '예약 불가 (시장 · 현장 방문)', waitTxt: '해당 없음 (상점·식당마다 다름)', downtown: true },
+        { id: 'r42', name: '타케에 스시 (たけ江鮨)', cat: 'sushi', coords: [43.058411, 141.3583729], rating: '구글 4.6 (리뷰 674) · 타베로그 3.62', closed: '07:00~15:00 · 화·수·목 휴무 · 12/20(일) 영업 · 재료 소진 시 조기 마감', warn: true, memo: 'Day 2 아침 10:30 (석준) — 카이센동·이쿠라동·스시. 二条市場 안 南3条東1丁目8, 카운터 5석뿐 → 4인은 사실상 전석 예약 필요. 전화 011-251-5362, 1개월 전부터 예약(당일 예약은 드묾). 오마카세 12贯 4,000엔 / 특상 10贯 3,200엔 / 마쓰 9贯 2,700엔 / 다케 9贯 2,200엔. 대금은 현금만 — 카드·전자머니·QR 모두 불가.', resv: 'ok', resvTxt: '예약 필수 · 전화 011-251-5362 (1개월 전부터)', waitTxt: '5석 · 예약 없으면 입장 어려움(후기 다수)', downtown: true },
       ];
 
       // 쇼핑 스탬 (이춘 #4 — YouTube 쇼트 'J의 취향여행' 동선 기준 · 영업시간·좌표는 2026-12 확인)
@@ -924,7 +929,9 @@
           id: 'day1', tag: 'Day 1', date: '12/19 (토)', stay: '1박 · Minn Sapporo Odori W14', stayCls: 'bg-amber-50 text-amber-900 border-amber-200',
           fixed: [
             { fid: 'd1_flt', time: '09:40', range: '09:40~12:20', type: '항공', title: '인천 T1 → 신치토세 공항 I (에어프레미아 YP751)', desc: '보잉 787 · 2시간 40분 · 수하물 1×15kg · 예약번호 3346****2973' },
+            { fid: 'd1_lunch_shingen', time: '13:00', range: '13:00', type: '식사', plan: true, title: '라멘 신겐 남6조점 (らーめん信玄)', desc: '코쿠우마 미소라멘 · 南6条西8-8-2 (시덴 東本願寺前 도보 2분 / 스스키노역 도보 10분) · ⚠️ 12:20 착륙 후 입국·수하물·쾌속 에어포트(약 46~52분)로 13:00 도착은 불가, 현실 도착 14:10~14:40 · 개점 후 40명+ 줄 사례 있어 대기 30~60분 각오', author: '석준', mapId: 'r20' },
             { fid: 'd1_in', time: '15:00', range: '15:00', type: '숙소', title: 'Minn Sapporo Odori W14 체크인', desc: '미나미 1조 니시 14초메 1-235 · 우편번호 060-0061' },
+            { fid: 'd1_din_ram', time: '18:00', range: '18:00', type: '식사', plan: true, title: '징기스칸 라무 (ジンギスカン Ram)', desc: '생램 징기스칸 · 南7条西4丁目2-7 · 20:00 슈안 고다이 예약과 같은 블록 약 50m · 일 휴무(12/19 토 정상) · 전 좌석 흡연 가능 · 4인은 전화 예약 권장 011-512-2277(16:00~)', author: '석준', mapId: 'r40' },
             { fid: 'd1_din', time: '20:00', range: '20:00', type: '예약', title: '🍶 슈안 고다이 (酒庵 五醍) 이자카야 예약 확정', desc: '스스키노 남쪽 (南7条西4丁目2-18) · W14에서 시덴 약 26분 / 4인 택시 약 7~10분', mapId: 'r00' },
           ],
         },
@@ -932,6 +939,8 @@
           id: 'day2', tag: 'Day 2', date: '12/20 (일)', stay: '2박 · 쇼게쓰 그랜드 호텔 (Half Board)', stayCls: 'bg-indigo-50 text-indigo-900 border-indigo-200',
           fixed: [
             { fid: 'd2_out', time: '10:00', range: '10:00', type: '숙소', title: 'Minn Sapporo Odori W14 체크아웃', desc: '체크아웃 후 삿포로역 코인라커 보관 추천' },
+            { fid: 'd2_move_nijo', time: '10:20', range: '10:20', type: '이동', plan: true, title: '니조시장 (二条市場)', desc: '조성천 동쪽 南3条東1~2丁目 · W14에서 도보 29분(2.0km) / 차 13분 · 체크아웃(10:00) 직후 캐리어가 있으면 택시 권장 · 삿포로역 북광장까지 도보 20분(1.4km)', author: '석준', mapId: 'r41' },
+            { fid: 'd2_lunch_takee', time: '10:30', range: '10:30', type: '식사', plan: true, title: '타케에 스시 (たけ江鮨) - 카이센동·이쿠라동·스시', desc: '二条市場 안 南3条東1丁目8 · 카운터 5석뿐 → 4인은 전화 예약 필수(011-251-5362, 1개월 전부터) · 현금만(카드·QR 불가) · 07:00~15:00, 화·수·목 휴무(12/20 일 영업)', author: '석준', mapId: 'r42' },
             { fid: 'd2_bus', time: '13:45', range: '13:45~15:10', type: '교통', title: '🚌 쇼게쓰 그랜드 호텔 송영버스', desc: '삿포로역 북쪽 출구(동쪽) 단체버스 승강장 13:45 접수 / 14:00 출발 → 15:10 도착 · 노란 점퍼 스태프 · 예약자 YEO WOONJIN · 편도 1,000엔 · 공사 중 동서 통행 불가 주의' },
             { fid: 'd2_in', time: '15:00', range: '15:00', type: '숙소', title: '쇼게쓰 그랜드 호텔 체크인', desc: '조잔케이 온천 · 가족 Half Board(석식+조식 포함) · 예약번호 2611********0103' },
           ],
