@@ -1576,8 +1576,9 @@
             setTimeout(() => { if (map) map.invalidateSize(); }, 200);
             window.addEventListener('resize', () => { if (map) map.invalidateSize(); });
           } catch (e) {
+            console.error(e);
             const ov = document.getElementById('map-overlay-text');
-            if (ov) ov.textContent = '지도 초기화 중 오류가 발생했습니다.';
+            if (ov) ov.textContent = '지도 초기화 중 오류가 발생했습니다. (' + (e && e.message ? e.message : e) + ')';
           }
         });
       }
