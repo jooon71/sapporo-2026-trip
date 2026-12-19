@@ -243,7 +243,7 @@
               <span id="food-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">43곳</span>
             </h2>
             <p class="text-xs text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg px-3 py-1 mt-1.5 inline-block font-semibold">
-              ⭐ 구글 3.9+ &amp; 타베로그 3.4+ 교집합 명물 + 숙소 750m 이내 7곳 + 12/19 예약확정 1곳 + Day 1·2 석준 픽 3곳(라멘 신겐·징기스칸 라무·타케에 스시) + 니조시장 + Day 3 오타루 5곳
+              ⭐ 구글 3.9+ &amp; 타베로그 3.4+ 교집합 명물 + 숙소 750m 이내 10곳 + W14 근처 징기스칸 3곳(핫센 오도리·시베츠·케케레) + 12/19 예약확정 1곳 + Day 1·2 석준 픽 3곳(라멘 신겐·징기스칸 라무·타케에 스시) + 니조시장 + Day 3 오타루 5곳
             </p>
             <p id="food-resv-summary" class="text-[11px] text-slate-600 mt-1.5"></p>
           </div>
@@ -896,7 +896,7 @@
       const RESTAURANTS = [
         // 예약확정 1곳
         { id: 'r00', name: '슈안 고다이 (酒庵 五醍)', cat: 'etc', coords: [43.0524587, 141.3531819], rating: '구글 4.3 (리뷰 322)', closed: '일 휴무 (12/19 토 정상)', warn: false, isReserved: true, memo: '12/19 20:00 예약확정 · 스스키노 이자카야 (南7条西4丁目2-18) · W14에서 시덴 26분 / 택시 7~10분', resv: 'ok', resvTxt: '예약 확정 · 전화 예약', waitTxt: '12/19 20:00 예약팀 입장(대기 없음)', downtown: true },
-        // 750m 숙소인근 7곳 (W14 4곳 + Hal 3곳)
+        // 750m 숙소인근 7곳 (W14 4곳 + Hal 3곳) — W14 징기스칸 3곳(r43~r45)은 맨 아래 별도 블록, 합계 10곳
         { id: 'r01', name: 'さっぽろルーカレーNAGAMIYA', cat: 'curry', coords: [43.0582, 141.3372], rating: '구글 4.0 · 백명점', closed: '수·목 휴무', warn: false, isNear: true, nearTag: 'W14 750m', memo: '1박 W14 도보 2분. 무첨가 스파이스 루카레 백명점.', resv: 'no', resvTxt: '예약 불가', waitTxt: '정보 없음', downtown: true },
         { id: 'r02', name: '호테이 본점 (中国料理 布袋)', cat: 'etc', coords: [43.0583, 141.3439], rating: '구글 4.2 · 타베로그 3.5+', closed: '부정기 휴무', warn: false, isNear: true, nearTag: 'W14 750m', memo: '1박 W14 도보 8분. 삿포로 소울푸드 잔기(닭튀김) & 마보멘.', resv: 'ok', resvTxt: '예약 가능 · 디너만 2인~ (전화 011-272-4050)', waitTxt: '점심 피크 만석 잦으나 회전 빠름', downtown: true },
         { id: 'r03', name: '黒岩咖哩飯店 本店', cat: 'curry', coords: [43.0604, 141.3441], rating: '구글 4.3 · 백명점', closed: '토·일 휴무 (평일만)', warn: true, isNear: true, nearTag: 'W14 750m', memo: '1박 W14 도보 10분. 스파이스 카레 백명점. 월~수 평일 점심 추천.', resv: 'no', resvTxt: '예약 불가', waitTxt: '개점 직후 입장 사례 · 그 외 확인 안 됨', downtown: true },
@@ -947,6 +947,10 @@
         { id: 'r40', name: '징기스칸 라무 (ジンギスカン Ram)', cat: 'jingisukan', coords: [43.0520795, 141.3528412], rating: '구글 4.2 (리뷰 622)', closed: '월~토 17:00~22:30 · 일 휴무(일부 자료는 23:00 마감·불정휴 표기) · 12/19(토) 영업', warn: true, memo: 'Day 1 저녁 18:00 (석준 · 비밀이야 픽). 아이슬란드산 생램 840엔·홋카이도산 생램 1,365엔·람 특제 시오라멘 630엔. 南7条西4丁目2-7 라이트빌II(구 스가와라빌) 1F, 1F 20석·2F 22석(최대 24명). 전화 011-512-2277(16:00~). 카드 가능, 전자머니·QR 불가. 전 좌석 흡연 가능. 20:00 슈안 고다이 예약과 같은 블록 약 50m.', resv: 'unknown', resvTxt: '예약 문의 011-512-2277 (16:00~) · 핫페퍼 온라인 예약 폼은 확인 필요', waitTxt: '18:00 이른 저녁은 대기 적은 편(피크 19~21시) · 4인은 전화 예약 권장', downtown: true },
         { id: 'r41', name: '니조시장 (二条市場)', cat: 'market', coords: [43.058299, 141.358446], rating: '구글 3.8 (리뷰 13,927)', closed: '매일 07:00~17:00 (상점별 상이) · 12/20(일) 영업', warn: false, memo: 'Day 2 오전 10:20 시장 산책 (석준). 조성천 동쪽 南3条東1~2丁目 골목시장. 해산물·과일·건어물 상점과 카이센동 식당(오이소 · 돈부리 차야 · 타케에 스시)이 모여 있습니다. 오이소·타케에 스시는 시장 안 별도 핀. W14에서 도보 29분(2.0km) / 차 13분 · 삿포로역 북광장까지 도보 20분(1.4km).', resv: 'no', resvTxt: '예약 불가 (시장 · 현장 방문)', waitTxt: '해당 없음 (상점·식당마다 다름)', downtown: true },
         { id: 'r42', name: '타케에 스시 (たけ江鮨)', cat: 'sushi', coords: [43.058411, 141.3583729], rating: '구글 4.6 (리뷰 674) · 타베로그 3.62', closed: '07:00~15:00 · 화·수·목 휴무 · 12/20(일) 영업 · 재료 소진 시 조기 마감', warn: true, memo: 'Day 2 아침 10:30 (석준) — 카이센동·이쿠라동·스시. 二条市場 안 南3条東1丁目8, 카운터 5석뿐 → 4인은 사실상 전석 예약 필요. 전화 011-251-5362, 1개월 전부터 예약(당일 예약은 드묾). 오마카세 12贯 4,000엔 / 특상 10贯 3,200엔 / 마쓰 9贯 2,700엔 / 다케 9贯 2,200엔. 대금은 현금만 — 카드·전자머니·QR 모두 불가.', resv: 'ok', resvTxt: '예약 필수 · 전화 011-251-5362 (1개월 전부터)', waitTxt: '5석 · 예약 없으면 입장 어려움(후기 다수)', downtown: true },
+        // W14 숙소 근처 징기스칸 3곳 (2026-12-19 Google Maps·타베로그 확인 · W14 750m 원 안 · 도보 1~8분)
+        { id: 'r43', name: '핫센 오도리 (八仙 大通)', cat: 'jingisukan', coords: [43.0573492, 141.336466], rating: '구글 3.8 (리뷰 283) · 타베로그 3.59', closed: '월·화 휴무 · 수~일 18:00~22:30(L.O. 22:00) · 12/19(토) 영업', warn: true, isNear: true, nearTag: 'W14 750m', memo: '1박 W14 숙소(1-235) 바로 옆 1-236 · 도보 1분(약 12m). 숯불 소금 징기스칸 명점 — 호주산 램 숄더 목살만 쓰는 소금 징기스칸(네기 포함 1,200엔)·램초프 2개 1,000엔. 北海道札幌市中央区南1条西14-1-236. 전화 011-272-4055 (타베로그 050-5597-2341). 타베로그 기준 현금 전용(카드·전자머니·QR 불가) · 자리세 500엔 · 5세 이하 입점 불가 · 전 좌석 금연. 4인 이상 90분 무제한 음료 포함 연회 코스(1인 6,000엔·세전)는 3일 전까지 예약 필요.', resv: 'ok', resvTxt: '예약 가능(전화 011-272-4055 · 타베로그 050-5597-2341 · 5세 이하 불가)', waitTxt: '정보 없음 (60석 · 예약 시 확실)', downtown: true },
+        { id: 'r44', name: '시베츠 징기스칸 西18丁目店 (士別成吉思汗)', cat: 'jingisukan', coords: [43.0571393, 141.3308255], rating: '구글 4.9 (리뷰 614)', closed: '매일 17:00~24:00(L.O. 23:30) · 연중무휴 · 12/19(토) 영업', warn: false, isNear: true, nearTag: 'W14 750m', memo: '1박 W14 도보 8분 · 0.5km(약 450m). 시베츠 페코라팜 직영 — 시베츠산 사포크 양 등 국산 생양고기를 손으로 썰어 칠륜에 굽는 징기스칸. 北海道札幌市中央区大通西17-1-46 CASAFORTE 1F(지하철 西18丁目역 6번 출구 도보 1분). 전화 011-676-9607 / 타베로그 예약 050-5868-5938 · 온라인 예약 O. 카드·전자머니·QR 결제 가능. 35석(카운터 7·테이블 28). 심야 24시까지 영업해 Day 1 20:00 슈안 고다이 이후 2차·야식 후보로도 좋음. 2026-03-05 개점.', resv: 'ok', resvTxt: '예약 가능(전화 011-676-9607 · 타베로그 050-5868-5938 · 온라인 예약 O)', waitTxt: '정보 없음 (35석 · 예약 권장)', downtown: true },
+        { id: 'r45', name: '램하우스 케케레 (ラムハウス・ケケレ)', cat: 'jingisukan', coords: [43.0571759, 141.3321485], rating: '구글 4.4 (리뷰 342) · 타베로그 3.64', closed: '매일 18:30~22:00(L.O. 21:30) · 불정휴 · 완전 예약제 · 12/19(토) 영업', warn: true, isNear: true, nearTag: 'W14 750m', memo: '1박 W14 도보 약 6~7분(약 340m). 수기 손질 생양고기·양 사시미 명점, 허브 계열 소스. 北海道札幌市中央区大通西16-1-11(지하철 西18丁目역 5번 출구 도보 1분). 전화 011-611-0299. 완전 예약제 — 전화 예약만(1개월 전까지) · 당일 예약 불가 · 영업시간 전후 30분은 전화 응대 불가. 타베로그 기준 현금 전용(카드·전자머니·QR 불가). 초등학생 이하 입점 불가.', resv: 'ok', resvTxt: '완전 예약제 · 전화 011-611-0299만(1개월 전까지 · 당일 예약 불가)', waitTxt: '예약 필수(당일 예약 불가)', downtown: true },
       ];
 
       // 쇼핑 스탬 (이춘 #4 — YouTube 쇼트 'J의 취향여행' 동선 기준 · 영업시간·좌표는 2026-12 확인)
@@ -1951,7 +1955,7 @@
           { key: 'all', label: '전체 (' + RESTAURANTS.length + ')' },
           { key: 'resvok', label: '✅ 예약가능 (' + RESTAURANTS.filter((r) => r.resv === 'ok').length + ')' },
           { key: 'reserved', label: '⭐ 예약확정 (1)' },
-          { key: 'near', label: '📍 750m 숙소인근 (7)' },
+          { key: 'near', label: '📍 750m 숙소인근 (' + RESTAURANTS.filter((r) => r.isNear).length + ')' },
           { key: 'shopping', label: '🛍️ 쇼핑 (' + SHOPPING.length + ')' },
           { key: 'gym', label: '💪 헬스장 (' + GYMS.length + ')' },
           ...Object.keys(CATS).map((k) => ({ key: k, label: CATS[k].icon + ' ' + CATS[k].label + ' (' + RESTAURANTS.filter((r) => r.cat === k).length + ')' })),
@@ -2263,7 +2267,7 @@
           { key: 'all', label: '🍽️ 전체 (' + RESTAURANTS.length + ')' },
           { key: 'resvok', label: '✅ 예약가능 (' + RESTAURANTS.filter((r) => r.resv === 'ok').length + ')' },
           { key: 'reserved', label: '⭐ 예약확정 (1)' },
-          { key: 'near', label: '📍 750m 숙소인근 (7)' },
+          { key: 'near', label: '📍 750m 숙소인근 (' + RESTAURANTS.filter((r) => r.isNear).length + ')' },
           ...Object.keys(CATS).map((k) => ({ key: k, label: CATS[k].icon + ' ' + CATS[k].label + ' (' + RESTAURANTS.filter((r) => r.cat === k).length + ')' })),
         ];
         wrap.innerHTML = pills.map((p) => {
