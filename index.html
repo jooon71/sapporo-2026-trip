@@ -59,6 +59,8 @@
     .shop-step { margin-top: 2px; background: #c026d3; color: #fff; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 9999px; border: 1.5px solid #fff; white-space: nowrap; }
     .food-pin.shop-pin.is-amekaji .food-dot { box-shadow: 0 0 0 3px #fdba74, 0 5px 12px rgba(124,45,18,.45); }
     .shop-step.is-amekaji { background: #7c2d12; }
+    .food-pin.shop-pin.is-stationery .food-dot { box-shadow: 0 0 0 3px #a5b4fc, 0 5px 12px rgba(49,46,129,.45); }
+    .shop-step.is-stationery { background: #3730a3; }
     .food-pin.gym-pin .food-dot { box-shadow: 0 0 0 3px #a3e635, 0 5px 12px rgba(101,163,13,.45); }
     .gym-tag { margin-top: 2px; background: #4d7c0f; color: #f7fee7; font-size: 9px; font-weight: 800; padding: 1px 5px; border-radius: 9999px; border: 1.5px solid #fff; white-space: nowrap; }
     .gym-tag.is-member { background: #64748b; }
@@ -162,7 +164,7 @@
           <div>
             <h2 class="text-lg sm:text-xl font-extrabold flex flex-wrap items-center gap-2">
               <span>🗺️</span> 숙소 · 맛집 · 쇼핑 · 헬스장 통합 지도
-              <span id="map-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-iceSoft text-ice">숙소 3 · 맛집 54 · 쇼핑 12 · 헬스장 7</span>
+              <span id="map-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-iceSoft text-ice">숙소 3 · 맛집 54 · 쇼핑 13 · 헬스장 7</span>
             </h2>
             <p class="text-xs sm:text-sm text-slate-500 mt-0.5">숙소(🏨1~3), 예약확정(★), 숙소 750m 검증 맛집(에메랄드 링), 쇼핑 스팟(🛍️), 숙소 근처 헬스장(💪), 시장·스팟(🏪) 및 전체 후보를 한눈에 확인합니다. <strong class="text-slate-600">📅 Day별 활성화</strong>로 그날 일정 장소·동선만 켜고 끌 수 있습니다.</p>
           </div>
@@ -272,9 +274,9 @@
         <div>
           <h2 class="text-xl sm:text-2xl font-extrabold flex flex-wrap items-center gap-2">
             <span>🛍️</span> 삿포로 쇼핑 스팟
-            <span id="shop-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-fuchsia-100 text-fuchsia-800">12곳</span>
+            <span id="shop-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-fuchsia-100 text-fuchsia-800">13곳</span>
           </h2>
-          <p class="text-xs text-slate-500 mt-1">유튜브 쇼츠 「하루에 10km 걷고 깨달은 삿포로 쇼핑루트」 동선 7곳 + 👖 아메카지·데님 셀렉트샵 5곳(스스키노·타누키코지, 2026-12-21 Google Maps·공식 확인) · 영업시간·좌표는 2026-12 직접 확인.</p>
+          <p class="text-xs text-slate-500 mt-1">유튜브 쇼츠 「하루에 10km 걷고 깨달은 삿포로 쇼핑루트」 동선 7곳 + 👖 아메카지·데님 셀렉트샵 5곳(스스키노·타누키코지, 2026-12-21 Google Maps·공식 확인) + 🖋️ 만년필·문구 1곳(다이마루 후지 센트럴, 2026-12-21 Google Maps·공식 확인) · 영업시간·좌표는 2026-12 직접 확인.</p>
           <p class="text-xs text-fuchsia-900 bg-fuchsia-50 border border-fuchsia-200 rounded-lg px-3 py-1 mt-1.5 inline-block font-semibold">
             🧭 추천 동선: 다이마루 → 스텔라 플레이스 → BEAMS → 파르코 → 미츠코시 → 휴먼메이드 → 돈키호테 (삿포로역 → 스스키노 방향 한 줄)
           </p>
@@ -285,6 +287,7 @@
         <div class="no-print flex flex-wrap items-center gap-1.5">
           <button type="button" data-action="map-view" data-id="shopping" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-fuchsia-600 text-white hover:bg-fuchsia-700 cursor-pointer">🛍️ 지도에서 동선 보기</button>
           <button type="button" data-action="map-view" data-id="amekaji" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-800 text-white hover:bg-amber-900 cursor-pointer">👖 아메카지·데님 지도에서 보기</button>
+          <button type="button" data-action="map-view" data-id="stationery" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-700 text-white hover:bg-indigo-800 cursor-pointer">🖋️ 만년필·문구 지도에서 보기</button>
         </div>
       </div>
       <div id="shop-filter-pills" class="no-print flex flex-wrap items-center gap-1.5"></div>
@@ -983,6 +986,8 @@
         { id: 's09', amekaji: true, name: 'FLAMINGO (플라밍고)', coords: [43.0560601, 141.3464021], addr: '〒060-0063 홋카이도 삿포로시 주오구 미나미3조니시 8초메', rating: '구글 4.8 (리뷰 77)', hours: '12:00~19:00 · 수요일만 14:30~19:00', closedNote: '19:00 마감 주의 · 수요일은 14:30 오픈 · 12/21(월) 12:00~19:00 영업', warn: true, phone: '+81 11-251-1250', url: 'https://store.shopping.yahoo.co.jp/flamingosapporo/', mapsUrl: 'https://maps.google.com/?cid=17193100061259985797&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA', tags: '모모타로 진스 · 스카잔 · 아로하 · 기장 수선', memo: '데님 중심 아메카지 샵(모모타로 진스 등). 스카잔·아로하, 기장 수선 대응. Warehouse 바로 옆. 19:00 마감 주의(수요일 14:30 오픈).', tip: 'Warehouse 바로 옆(약 115m), SAPPORO-BASE와도 약 126m. 세 곳을 한 번에 도는 코스로 묶기 좋습니다.' },
         { id: 's10', amekaji: true, name: 'Kapital Sapporo (캐피탈)', coords: [43.05818, 141.356651], addr: '〒060-0062 홋카이도 삿포로시 주오구 미나미2조니시 1초메 7-2 壱丁目ビル', rating: '구글 4.8 (리뷰 110)', hours: '11:00~20:00 · 화요일 휴무', closedNote: '화요일(12/22) 휴무 주의 · 12/21(월) 영업 중 (20:00 마감)', warn: true, phone: '+81 11-200-4530', url: 'http://kapital.jp/', mapsUrl: 'https://maps.google.com/?cid=6087589575838720149&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA', tags: '데님 · 센추리 데님', memo: '데님·센추리 데님으로 유명한 일본 브랜드(2층). Coney Island 근처. 오늘(12/21 월) 20:00 마감, 화요일(12/22) 휴무 주의!', tip: '2층 매장 · Coney Island와 약 120m(도보 1~2분). 12/22(화) 휴무라 12/21(월) 20:00 전에 들르세요.' },
         { id: 's11', amekaji: true, name: 'SAPPORO-BASE (삿포로 베이스)', coords: [43.0571902, 141.3462429], addr: '〒060-0062 홋카이도 삿포로시 주오구 미나미2조니시 8초메 8-1 松本ビル 1F', rating: '구글 4.4 (리뷰 62)', hours: '12:00~20:00 (기본)', closedNote: '공식 홈페이지 기준 12/21(월) 휴무 공지 — 구글맵엔 영업 중 표시 · 12/22(화) 방문 권장', warn: true, phone: '+81 11-281-6546', url: 'https://www.sapporo-base.jp/', mapsUrl: 'https://maps.google.com/?cid=7391741538040058705&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA', tags: 'RESOLUTE · LVC · TCB Jeans', memo: 'RESOLUTE·LVC·TCB Jeans 정식 취급 아메카지 편집샵. 주의: 공식 홈페이지 기준 12월 21일(월) 휴무 공지(구글맵엔 영업 중 표시) — 12/22(화) 방문 권장.', tip: 'FLAMINGO·Warehouse와 약 130~185m 거리. Day 4(12/22) 비에이 투어가 18:05 스스키노 하차라 20:00 마감 전에 들를 수 있습니다(하차 지점에서 약 0.9km).' },
+        // 🖋️ 만년필·문구 1곳 (2026-12-21 Google Maps·공식 사이트 확인 · 오도리역 12번 출구 도보 2분 · 추천 동선 7곳·아메카지 5곳과 별도)
+        { id: 's12', stationery: true, name: '다이마루 후지 센트럴 (大丸藤井セントラル)', jp: '大丸藤井セントラル', coords: [43.0589677, 141.3536966], addr: '〒060-0061 홋카이도 삿포로시 주오구 미나미 1 조니시 3 초메-2', rating: '구글 4.2 (리뷰 1,905)', hours: '10:00~19:00 · 매일', closedNote: '19:00 마감 주의 · 매일 10:00~19:00 영업', warn: true, phone: '+81 11-231-1131', url: 'https://www.daimarufujii-central.com/', mapsUrl: 'https://maps.google.com/?cid=12415751671290177438&g_mp=Cidnb29nbGUubWFwcy5wbGFjZXMudjEuUGxhY2VzLlNlYXJjaFRleHQQAhgEIAA', tags: '만년필 · 잉크 · 이토야 · 세일러', memo: '오도리역 12번 출구 도보 2분. 2층 만년필·잉크·이토야·세일러 프렌들리 숍. 한정 잉크(청의 채집 2,420엔·삿포로의 경관색 2,310엔) 및 한정 만년필(제30탄 운카이 25,300엔·제29탄 공장 야경 44,000엔, 재고 확인 필요). 면세는 당일 세후 5,500엔 초과·여권 원본 지참 시 Moyuk 지하 2층 면세 카운터(11:00~21:00). 유리병 잉크는 위탁수하물 권장. 19:00 마감 주의.', tip: '오도리역 12번 출구 도보 2분. 미쓰코시·파르코(약 47m)·BEAMS 삿포로(약 70m)와 같은 南1条西3丁目 블록이라 기존 쇼핑 동선에 함께 묶기 좋습니다.' },
       ];
 
       // 헬스장 (이슈: 숙소 근처 헬스장 · 2026-12-18 공식 홈페이지·구글맵 확인 · 거리는 Google Maps 도보 경로 기준)
@@ -1548,12 +1553,15 @@
             shopLayer = L.layerGroup().addTo(map);
             SHOPPING.forEach((s) => {
               const isAmekaji = Boolean(s.amekaji);
+              const isStationery = Boolean(s.stationery);
               const icon = L.divIcon({
                 className: 'custom-pin',
                 html: isAmekaji
                   ? '<div class="food-pin shop-pin is-amekaji"><div class="food-dot" style="background:#9a3412">👖</div><span class="shop-step is-amekaji">아메카지</span></div>'
+                  : isStationery
+                  ? '<div class="food-pin shop-pin is-stationery"><div class="food-dot" style="background:#4338ca">🖋️</div><span class="shop-step is-stationery">만년필·문구</span></div>'
                   : '<div class="food-pin shop-pin"><div class="food-dot" style="background:#c026d3">🛍️</div><span class="shop-step">' + s.step + '</span></div>',
-                iconSize: [34, 40], iconAnchor: [17, 14], popupAnchor: [0, -14],
+                iconSize: isStationery ? [64, 40] : [34, 40], iconAnchor: isStationery ? [32, 14] : [17, 14], popupAnchor: [0, -14],
               });
               const d1 = fmtDist(haversineM(STAYS[0].coords, s.coords));
               const d3 = fmtDist(haversineM(STAYS[2].coords, s.coords));
@@ -1577,6 +1585,29 @@
                 '</div>',
                 '<div class="flex gap-1.5 mt-2.5">',
                 '<a href="' + (safeUrl(s.mapsUrl) || gmapUrl(s.name, s.coords)) + '" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-1.5 rounded-lg bg-amber-800 text-white text-xs font-bold">구글지도 열기 ↗</a>',
+                s.url ? '<a href="' + safeUrl(s.url) + '" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2.5 rounded-lg bg-slate-100 text-navy text-xs font-bold">공식 ↗</a>' : '',
+                '</div>',
+                '</div>',
+              ].join('') : isStationery ? [
+                '<div class="min-w-[250px] max-w-[290px]">',
+                '<div class="flex flex-wrap gap-1 mb-1">',
+                '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-700 text-white">🖋️ 만년필·문구</span>',
+                '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-50 text-indigo-800 border border-indigo-200">⭐ ' + esc(s.rating) + '</span>',
+                '</div>',
+                '<h3 class="font-extrabold text-sm text-navy">' + esc(s.name) + '</h3>',
+                '<p class="text-[11px] text-slate-500">' + esc(s.addr) + '</p>',
+                '<p class="text-[11px] text-slate-600 mt-1">🕒 ' + esc(s.hours) + '</p>',
+                '<p class="text-[11px] mt-1 ' + (s.warn ? 'text-warnRose font-bold' : 'text-slate-500') + '">' + (s.warn ? '⚠️ ' : '🗓️ ') + esc(s.closedNote) + '</p>',
+                '<p class="text-[11px] text-indigo-900 font-bold mt-1">🖋️ ' + esc(s.tags) + '</p>',
+                '<p class="text-xs text-slate-700 bg-slate-50 p-2 rounded-lg mt-1.5 border border-slate-100">' + esc(s.memo) + '</p>',
+                s.tip ? '<p class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-lg px-2 py-1 mt-1">💡 ' + esc(s.tip) + '</p>' : '',
+                '<p class="text-[11px] text-slate-600 mt-1">📞 ' + esc(s.phone) + '</p>',
+                '<div class="grid grid-cols-2 gap-1.5 mt-2 text-[11px]">',
+                '<div class="bg-sky-50 px-2 py-1 rounded-lg">1박 W14: <strong>' + d1 + '</strong></div>',
+                '<div class="bg-emerald-50 px-2 py-1 rounded-lg">3~4박 Hal: <strong>' + d3 + '</strong></div>',
+                '</div>',
+                '<div class="flex gap-1.5 mt-2.5">',
+                '<a href="' + (safeUrl(s.mapsUrl) || gmapUrl(s.name, s.coords)) + '" target="_blank" rel="noopener noreferrer" class="flex-1 text-center py-1.5 rounded-lg bg-indigo-700 text-white text-xs font-bold">구글지도 열기 ↗</a>',
                 s.url ? '<a href="' + safeUrl(s.url) + '" target="_blank" rel="noopener noreferrer" class="py-1.5 px-2.5 rounded-lg bg-slate-100 text-navy text-xs font-bold">공식 ↗</a>' : '',
                 '</div>',
                 '</div>',
@@ -1683,6 +1714,7 @@
             mapFilter === 'resvok' ? r.resv === 'ok' :
             mapFilter === 'shopping' ? false :
             mapFilter === 'amekaji' ? false :
+            mapFilter === 'stationery' ? false :
             mapFilter === 'gym' ? false :
             r.cat === mapFilter);
         }
@@ -1708,7 +1740,7 @@
           shopLayer.clearLayers();
           SHOPPING.forEach((s) => {
             const inDay = dayActive && inActiveDay('shops', s.id);
-            const byType = mapFilter === 'all' ? !dayActive : mapFilter === 'shopping' ? true : mapFilter === 'amekaji' ? Boolean(s.amekaji) : false;
+            const byType = mapFilter === 'all' ? !dayActive : mapFilter === 'shopping' ? true : mapFilter === 'amekaji' ? Boolean(s.amekaji) : mapFilter === 'stationery' ? Boolean(s.stationery) : false;
             if ((inDay || byType) && shopMarkers[s.id]) shopMarkers[s.id].addTo(shopLayer);
           });
         }
@@ -1745,6 +1777,11 @@
           refreshMapMarkers();
           renderMapChips();
           pts = [...SHOPPING.filter((s) => s.amekaji).map((s) => s.coords), STAYS[0].coords];
+        } else if (mode === 'stationery') {
+          mapFilter = 'stationery';
+          refreshMapMarkers();
+          renderMapChips();
+          pts = [...SHOPPING.filter((s) => s.stationery).map((s) => s.coords)];
         } else if (mode === 'gym') {
           mapFilter = 'gym';
           refreshMapMarkers();
@@ -1759,7 +1796,7 @@
         } else {
           pts = [...STAYS.map((s) => s.coords), ...RESTAURANTS.map((r) => r.coords)];
         }
-        if (pts.length) map.fitBounds(window.L.latLngBounds(pts), { padding: [40, 40], maxZoom: (mode === 'amekaji') ? 16 : (mode === 'nearby750' || mode === 'gym') ? 15 : 14 });
+        if (pts.length) map.fitBounds(window.L.latLngBounds(pts), { padding: [40, 40], maxZoom: (mode === 'amekaji' || mode === 'stationery') ? 16 : (mode === 'nearby750' || mode === 'gym') ? 15 : 14 });
       }
 
       // 지도 탭이 아닐 때 카드의 "지도 보기"를 누르면 지도 탭으로 옮긴 뒤 크기를 다시 계산하고 플롯한다.
@@ -2025,13 +2062,14 @@
           { key: 'otaru', label: '🏮 오타루 (' + RESTAURANTS.filter((r) => r.otaru).length + ')' },
           { key: 'shopping', label: '🛍️ 쇼핑 (' + SHOPPING.length + ')' },
           { key: 'amekaji', label: '👖 아메카지·데님 (' + SHOPPING.filter((s) => s.amekaji).length + ')' },
+          { key: 'stationery', label: '🖋️ 만년필·문구 (' + SHOPPING.filter((s) => s.stationery).length + ')' },
           { key: 'gym', label: '💪 헬스장 (' + GYMS.length + ')' },
           ...Object.keys(CATS).map((k) => ({ key: k, label: CATS[k].icon + ' ' + CATS[k].label + ' (' + RESTAURANTS.filter((r) => r.cat === k).length + ')' })),
         ];
         wrap.innerHTML = items.map((it) => {
           const on = mapFilter === it.key;
           const cls = on
-            ? (it.key === 'reserved' ? 'bg-rose-600 text-amber-100 border-amber-300' : it.key === 'near' ? 'bg-nearEmerald text-white border-nearEmerald' : it.key === 'shopping' ? 'bg-fuchsia-600 text-white border-fuchsia-600' : it.key === 'amekaji' ? 'bg-amber-800 text-white border-amber-800' : it.key === 'gym' ? 'bg-lime-600 text-white border-lime-600' : it.key === 'resvok' ? 'bg-emerald-600 text-white border-emerald-600' : it.key === 'otaru' ? 'bg-teal-600 text-white border-teal-600' : 'bg-navy text-white border-navy')
+            ? (it.key === 'reserved' ? 'bg-rose-600 text-amber-100 border-amber-300' : it.key === 'near' ? 'bg-nearEmerald text-white border-nearEmerald' : it.key === 'shopping' ? 'bg-fuchsia-600 text-white border-fuchsia-600' : it.key === 'amekaji' ? 'bg-amber-800 text-white border-amber-800' : it.key === 'stationery' ? 'bg-indigo-700 text-white border-indigo-700' : it.key === 'gym' ? 'bg-lime-600 text-white border-lime-600' : it.key === 'resvok' ? 'bg-emerald-600 text-white border-emerald-600' : it.key === 'otaru' ? 'bg-teal-600 text-white border-teal-600' : 'bg-navy text-white border-navy')
             : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
           return '<button type="button" data-action="map-filter" data-id="' + it.key + '" class="px-2.5 py-1 rounded-full text-xs font-bold border transition cursor-pointer ' + cls + '">' + it.label + '</button>';
         }).join('');
@@ -2259,16 +2297,18 @@
         const wrap = document.getElementById('shop-filter-pills');
         if (!wrap) return;
         const amekajiCount = SHOPPING.filter((s) => s.amekaji).length;
-        const routeCount = SHOPPING.filter((s) => !s.amekaji).length;
+        const stationeryCount = SHOPPING.filter((s) => s.stationery).length;
+        const routeCount = SHOPPING.filter((s) => !s.amekaji && !s.stationery).length;
         const pills = [
           { key: 'all', label: '🛍️ 전체 (' + SHOPPING.length + ')' },
           { key: 'route', label: '🧭 추천 동선 (' + routeCount + ')' },
           { key: 'amekaji', label: '👖 아메카지·데님 (' + amekajiCount + ')' },
+          { key: 'stationery', label: '🖋️ 만년필·문구 (' + stationeryCount + ')' },
         ];
         wrap.innerHTML = pills.map((p) => {
           const on = activeShopFilter === p.key;
           const cls = on
-            ? (p.key === 'amekaji' ? 'bg-amber-800 text-white border-amber-800' : p.key === 'route' ? 'bg-fuchsia-600 text-white border-fuchsia-600' : 'bg-navy text-white border-navy')
+            ? (p.key === 'amekaji' ? 'bg-amber-800 text-white border-amber-800' : p.key === 'stationery' ? 'bg-indigo-700 text-white border-indigo-700' : p.key === 'route' ? 'bg-fuchsia-600 text-white border-fuchsia-600' : 'bg-navy text-white border-navy')
             : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100';
           return '<button type="button" data-action="shop-filter" data-id="' + p.key + '" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border transition cursor-pointer ' + cls + '">' + p.label + '</button>';
         }).join('');
@@ -2277,7 +2317,7 @@
       function renderShopCards() {
         const wrap = document.getElementById('shop-grid');
         if (!wrap) return;
-        const list = SHOPPING.filter((s) => activeShopFilter === 'all' ? true : activeShopFilter === 'amekaji' ? Boolean(s.amekaji) : !s.amekaji);
+        const list = SHOPPING.filter((s) => activeShopFilter === 'all' ? true : activeShopFilter === 'amekaji' ? Boolean(s.amekaji) : activeShopFilter === 'stationery' ? Boolean(s.stationery) : (!s.amekaji && !s.stationery));
         wrap.innerHTML = list.map((s) => {
           const dist = fmtDist(haversineM(SHOP_ORIGIN, s.coords));
           if (s.amekaji) {
@@ -2302,6 +2342,32 @@
               '<button type="button" data-action="locate-shop" data-id="' + s.id + '" class="no-print ml-auto px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 font-bold cursor-pointer">📍 지도</button>',
               '<a href="' + (safeUrl(s.mapsUrl) || gmapUrl(s.name, s.coords)) + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-navy font-bold">구글지도 ↗</a>',
               s.url ? '<a href="' + safeUrl(s.url) + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-amber-800 text-white font-bold">공식 ↗</a>' : '',
+              '</div>',
+              '</div>',
+            ].join('');
+          }
+          if (s.stationery) {
+            return [
+              '<div class="rounded-xl border border-indigo-200 bg-white p-4 shadow-sm flex flex-col justify-between gap-2.5">',
+              '<div>',
+              '<div class="flex flex-wrap items-center gap-1.5 mb-1.5">',
+              '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-indigo-700 text-white">🖋️ 만년필·문구</span>',
+              '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold border bg-indigo-50 text-indigo-800 border-indigo-200">⭐ ' + esc(s.rating) + '</span>',
+              '</div>',
+              '<h3 class="font-extrabold text-sm text-navy">' + esc(s.name) + '</h3>',
+              '<p class="text-[11px] text-slate-500 mt-0.5">📍 ' + esc(s.addr) + '</p>',
+              '<p class="text-[11px] text-slate-600 mt-1">🕒 ' + esc(s.hours) + '</p>',
+              '<p class="text-[11px] mt-0.5 ' + (s.warn ? 'text-warnRose font-bold' : 'text-slate-500') + '">' + (s.warn ? '⚠️ ' : '🗓️ ') + esc(s.closedNote) + '</p>',
+              '<p class="text-[11px] text-indigo-900 font-bold mt-1">🖋️ ' + esc(s.tags) + '</p>',
+              '<p class="text-xs text-slate-600 mt-1.5 leading-relaxed">' + esc(s.memo) + '</p>',
+              s.tip ? '<p class="text-[11px] text-emerald-800 bg-emerald-50 border border-emerald-100 rounded-lg px-2 py-1 mt-1.5">💡 ' + esc(s.tip) + '</p>' : '',
+              '<p class="text-[11px] text-slate-600 mt-1.5">📞 ' + esc(s.phone) + '</p>',
+              '</div>',
+              '<div class="pt-2 border-t border-slate-100 flex flex-wrap items-center gap-1.5 text-[11px]">',
+              '<span class="bg-slate-50 border border-slate-200 rounded-lg px-2 py-1">삿포로역 <strong>' + dist + '</strong></span>',
+              '<button type="button" data-action="locate-shop" data-id="' + s.id + '" class="no-print ml-auto px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-900 border border-indigo-200 font-bold cursor-pointer">📍 지도</button>',
+              '<a href="' + (safeUrl(s.mapsUrl) || gmapUrl(s.name, s.coords)) + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-slate-100 text-navy font-bold">구글지도 ↗</a>',
+              s.url ? '<a href="' + safeUrl(s.url) + '" target="_blank" rel="noopener noreferrer" class="px-2.5 py-1.5 rounded-lg bg-indigo-700 text-white font-bold">공식 ↗</a>' : '',
               '</div>',
               '</div>',
             ].join('');
@@ -2618,6 +2684,10 @@
             const pts = RESTAURANTS.filter((r) => r.otaru).map((r) => r.coords);
             if (pts.length) map.fitBounds(window.L.latLngBounds(pts), { padding: [40, 40], maxZoom: 16 });
           }
+          if (id === 'stationery' && map && window.L) {
+            const pts = SHOPPING.filter((s) => s.stationery).map((s) => s.coords);
+            if (pts.length) map.fitBounds(window.L.latLngBounds(pts), { padding: [40, 40], maxZoom: 16 });
+          }
           return;
         }
         if (act === 'focus-stay') {
@@ -2633,7 +2703,7 @@
         if (act === 'locate-shop') {
           const s = SHOPPING.find((x) => x.id === id);
           if (s) {
-            mapFilter = s.amekaji ? 'amekaji' : 'shopping';
+            mapFilter = s.amekaji ? 'amekaji' : s.stationery ? 'stationery' : 'shopping';
             refreshMapMarkers();
             renderMapChips();
             withMap(function () {
